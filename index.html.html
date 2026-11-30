@@ -1290,11 +1290,12 @@
     };
 
     function initialiserSelecteurPaysRecherche() {
+      const pickerWrapper = document.querySelector('.country-picker-wrapper');
       const searchInput = document.getElementById('country_search');
       const dropdown = document.getElementById('country_dropdown');
       const selectEl = document.getElementById('country_code');
       const phoneInput = document.getElementById('telephone');
-      if (!searchInput || !dropdown || !selectEl) return;
+      if (!pickerWrapper || !searchInput || !dropdown || !selectEl) return;
 
       const normalize = (str) =>
         String(str || '')
@@ -1304,15 +1305,16 @@
           .trim();
 
       const countries = Array.from(selectEl.options).map((opt, index) => {
-        const flag = opt.textContent.trim().split(' ')[0] || '';
-        const dial = opt.value;
-        const code = opt.dataset.code || '';
-        const countryName = (opt.dataset.country || '').split(' ')[0] || code;
-        const searchBlob = normalize(`${code} ${dial} ${opt.dataset.country || ''} ${opt.textContent}`);
+        const dial = opt.value.trim();
+        const dialDigits = dial.replace(/\D/g, '');
+        const code = (opt.dataset.code || '').trim();
+        const countryAttr = opt.dataset.country || '';
+        const countryName = countryAttr.split(' ')[0] || code;
+        const searchBlob = normalize(`${code} ${dial} ${dialDigits} ${countryAttr}`);
         return {
           index,
-          flag,
           dial,
+          dialDigits,
           code,
           countryName,
           label: `${countryName} (${code} ${dial})`,
@@ -1320,128 +1322,123 @@
         };
       });
 
-      let isEditing = false;
+      function fermerListe() {
+        dropdown.classList.add('hidden');
+      }
 
-      function appliquerPays(pays, focusTel = false) {
+      function trouverCorrespondance(texteBrut) {
+        const raw = String(texteBrut || '').trim();
+        const q = normalize(raw);
+        const digits = raw.replace(/\D/g, '');
+        if (!q && !digits) return null;
+
+        const exact = countries.find(c =>
+          normalize(c.code) === q ||
+          c.dial === raw ||
+          (digits.length >= 1 && c.dialDigits === digits) ||
+          normalize(c.countryName) === q ||
+          normalize(c.label) === q
+        );
+        if (exact) return exact;
+
+        return countries.find(c =>
+          c.searchBlob.includes(q) ||
+          (digits.length >= 2 && c.dialDigits.startsWith(digits))
+        ) || null;
+      }
+
+      function selectionnerPays(pays, focusTel = false) {
+        if (!pays) return;
         selectEl.selectedIndex = pays.index;
         selectEl.value = pays.dial;
         searchInput.value = pays.label;
-        isEditing = false;
-        dropdown.classList.add('hidden');
+        fermerListe();
         if (focusTel && phoneInput) {
           phoneInput.focus();
         }
       }
 
-      function renderOptions(filtreTexte = '') {
-        const q = normalize(filtreTexte);
-        const matches = !q
+      function afficherListe(filtreTexte = '') {
+        const raw = String(filtreTexte || '').trim();
+        const q = normalize(raw);
+        const digits = raw.replace(/\D/g, '');
+
+        const currentSelected = countries[selectEl.selectedIndex];
+        const isAlreadyFullLabel = currentSelected && normalize(raw) === normalize(currentSelected.label);
+
+        const matches = (!q && !digits) || isAlreadyFullLabel
           ? countries
           : countries.filter(c =>
               c.searchBlob.includes(q) ||
-              normalize(c.code) === q ||
-              c.dial.replace('+', '') === q.replace('+', '')
+              normalize(c.code).startsWith(q) ||
+              (digits.length > 0 && c.dialDigits.includes(digits))
             );
 
         dropdown.innerHTML = '';
         if (matches.length === 0) {
-          dropdown.innerHTML = `<div class="country-option" style="opacity:0.7; cursor:default;">Aucun pays trouvé</div>`;
+          const empty = document.createElement('div');
+          empty.className = 'country-option';
+          empty.style.opacity = '0.7';
+          empty.style.cursor = 'default';
+          empty.textContent = 'Aucun pays trouvé';
+          dropdown.appendChild(empty);
           dropdown.classList.remove('hidden');
           return;
         }
 
         matches.forEach((c, idx) => {
-          const div = document.createElement('div');
-          div.className = 'country-option' + (idx === 0 && q ? ' active' : '');
-          div.textContent = `${c.flag} ${c.countryName} (${c.code} ${c.dial})`;
-          div.addEventListener('mousedown', (e) => {
+          const item = document.createElement('div');
+          const isSelected = c.index === selectEl.selectedIndex;
+          item.className = 'country-option' + ((idx === 0 && !isAlreadyFullLabel && (q || digits)) || (!q && !digits && isSelected) ? ' active' : '');
+          item.textContent = `${c.code} — ${c.countryName} (${c.dial})`;
+          item.addEventListener('mousedown', (e) => {
             e.preventDefault();
-            appliquerPays(c, true);
+            e.stopPropagation();
+            selectionnerPays(c, false);
           });
-          dropdown.appendChild(div);
+          dropdown.appendChild(item);
         });
 
         dropdown.classList.remove('hidden');
       }
 
       searchInput.addEventListener('focus', () => {
-        isEditing = true;
-        renderOptions('');
+        afficherListe('');
         setTimeout(() => searchInput.select(), 0);
       });
 
       searchInput.addEventListener('click', () => {
-        if (!isEditing) {
-          isEditing = true;
-          renderOptions('');
-          searchInput.select();
-        } else {
-          renderOptions(searchInput.value);
-        }
+        afficherListe(searchInput.value);
       });
 
       searchInput.addEventListener('input', () => {
-        isEditing = true;
-        const val = searchInput.value;
-        const q = normalize(val);
-        renderOptions(val);
-
-        const exactMatch = countries.find(c =>
-          normalize(c.code) === q ||
-          c.dial === val.trim() ||
-          c.dial.replace('+', '') === q.replace('+', '') ||
-          normalize(c.countryName) === q
-        );
-
-        if (exactMatch) {
-          selectEl.selectedIndex = exactMatch.index;
-          selectEl.value = exactMatch.dial;
+        const match = trouverCorrespondance(searchInput.value);
+        if (match) {
+          selectEl.selectedIndex = match.index;
+          selectEl.value = match.dial;
         }
+        afficherListe(searchInput.value);
       });
 
       searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
-          const q = normalize(searchInput.value);
-          const firstMatch = countries.find(c =>
-            normalize(c.code) === q ||
-            c.dial === searchInput.value.trim() ||
-            c.dial.replace('+', '') === q.replace('+', '') ||
-            c.searchBlob.includes(q)
-          );
-          if (firstMatch) {
+          const match = trouverCorrespondance(searchInput.value);
+          if (match) {
             e.preventDefault();
-            appliquerPays(firstMatch, true);
+            selectionnerPays(match, false);
           }
         } else if (e.key === 'Escape') {
-          const current = countries[selectEl.selectedIndex] || countries[0];
-          appliquerPays(current, false);
+          e.preventDefault();
+          const courant = countries[selectEl.selectedIndex] || countries[0];
+          selectionnerPays(courant, false);
         }
       });
 
-      document.addEventListener('click', (e) => {
-        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
-          dropdown.classList.add('hidden');
-          if (!isEditing) return;
-          isEditing = false;
-
-          const q = normalize(searchInput.value);
-          const matched = q
-            ? countries.find(c =>
-                normalize(c.label) === q ||
-                normalize(c.code) === q ||
-                c.dial === searchInput.value.trim() ||
-                c.searchBlob.includes(q)
-              )
-            : null;
-
-          if (matched) {
-            selectEl.selectedIndex = matched.index;
-            selectEl.value = matched.dial;
-            searchInput.value = matched.label;
-          } else {
-            const current = countries[selectEl.selectedIndex] || countries[0];
-            searchInput.value = current.label;
-          }
+      document.addEventListener('mousedown', (e) => {
+        if (!pickerWrapper.contains(e.target)) {
+          const match = trouverCorrespondance(searchInput.value);
+          const courant = match || countries[selectEl.selectedIndex] || countries[0];
+          selectionnerPays(courant, false);
         }
       });
 
@@ -1449,10 +1446,16 @@
       if (form) {
         form.addEventListener('reset', () => {
           setTimeout(() => {
-            const fr = countries[0];
-            if (fr) appliquerPays(fr, false);
+            if (countries[0]) selectionnerPays(countries[0], false);
           }, 0);
         });
+      }
+
+      const initial = countries[selectEl.selectedIndex] || countries[0];
+      if (initial) {
+        selectEl.selectedIndex = initial.index;
+        selectEl.value = initial.dial;
+        searchInput.value = initial.label;
       }
     }
 
