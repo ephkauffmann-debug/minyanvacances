@@ -180,13 +180,48 @@
     html[dir="rtl"] .phone-group {
       flex-direction: row-reverse;
     }
-    .phone-group select {
-      width: 130px;
-      flex-shrink: 0;
-      margin-top: 6px;
-    }
     .phone-group input {
       flex: 1;
+    }
+
+    /* Sélecteur de pays avec recherche (FR / +33 / France) */
+    .country-picker-wrapper {
+      position: relative;
+      width: 195px;
+      flex-shrink: 0;
+    }
+    .country-picker-wrapper input {
+      margin-top: 6px;
+    }
+    .country-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      max-height: 210px;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.98) !important;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      border-radius: 10px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      z-index: 1000;
+    }
+    .country-option {
+      padding: 9px 12px;
+      cursor: pointer;
+      font-size: 0.9em;
+      font-weight: 600;
+      color: #000;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      text-align: left;
+    }
+    html[dir="rtl"] .country-option {
+      text-align: right;
+    }
+    .country-option:hover,
+    .country-option.active {
+      background-color: rgba(29, 78, 216, 0.16);
     }
 
     h1, h2, h3 { color: #000; margin-top: 0; letter-spacing: 0.3px; }
@@ -558,42 +593,53 @@
         <label for="nom" data-i18n="lbl_name">Nom :</label>
         <input type="text" id="nom" data-i18n-placeholder="ph_name_optional" placeholder="Ex: Cohen (optionnel)">
 
-        <label for="telephone" data-i18n="lbl_phone">Numéro de téléphone :</label>
+        <label for="country_search" data-i18n="lbl_phone">Numéro de téléphone :</label>
         <div class="phone-group">
-          <select id="country_code">
-            <option value="+33" selected>🇫🇷 +33</option>
-            <option value="+972">🇮🇱 +972</option>
-            <option value="+1">🇺🇸 +1</option>
-            <option value="+1">🇨🇦 +1</option>
-            <option value="+44">🇬🇧 +44</option>
-            <option value="+32">🇧🇪 +32</option>
-            <option value="+41">🇨🇭 +41</option>
-            <option value="+39">🇮🇹 +39</option>
-            <option value="+34">🇪🇸 +34</option>
-            <option value="+49">🇩🇪 +49</option>
-            <option value="+31">🇳🇱 +31</option>
-            <option value="+352">🇱🇺 +352</option>
-            <option value="+351">🇵🇹 +351</option>
-            <option value="+43">🇦🇹 +43</option>
-            <option value="+30">🇬🇷 +30</option>
-            <option value="+353">🇮🇪 +353</option>
-            <option value="+48">🇵🇱 +48</option>
-            <option value="+420">🇨🇿 +420</option>
-            <option value="+36">🇭🇺 +36</option>
-            <option value="+40">🇷🇴 +40</option>
-            <option value="+380">🇺🇦 +380</option>
-            <option value="+212">🇲🇦 +212</option>
-            <option value="+216">🇹🇳 +216</option>
-            <option value="+213">🇩🇿 +213</option>
-            <option value="+55">🇧🇷 +55</option>
-            <option value="+54">🇦🇷 +54</option>
-            <option value="+52">🇲🇽 +52</option>
-            <option value="+506">🇨🇷 +506</option>
-            <option value="+507">🇵🇦 +507</option>
-            <option value="+27">🇿🇦 +27</option>
-            <option value="+61">🇦🇺 +61</option>
-            <option value="+971">🇦🇪 +971</option>
-          </select>
+          <div class="country-picker-wrapper">
+            <input
+              type="text"
+              id="country_search"
+              value="France (FR +33)"
+              placeholder="FR, +33 ou France..."
+              autocomplete="off"
+              aria-label="Rechercher un pays ou un indicatif"
+            >
+            <div id="country_dropdown" class="country-dropdown hidden"></div>
+            <select id="country_code" class="hidden" tabindex="-1">
+              <option value="+33" data-code="FR" data-country="France" selected>🇫🇷 +33</option>
+              <option value="+972" data-code="IL" data-country="Israël Israel">🇮🇱 +972</option>
+              <option value="+1" data-code="US" data-country="États-Unis Etats-Unis USA">🇺🇸 +1</option>
+              <option value="+1" data-code="CA" data-country="Canada">🇨🇦 +1</option>
+              <option value="+44" data-code="GB" data-country="Royaume-Uni UK Angleterre">🇬🇧 +44</option>
+              <option value="+32" data-code="BE" data-country="Belgique">🇧🇪 +32</option>
+              <option value="+41" data-code="CH" data-country="Suisse">🇨🇭 +41</option>
+              <option value="+39" data-code="IT" data-country="Italie">🇮🇹 +39</option>
+              <option value="+34" data-code="ES" data-country="Espagne">🇪🇸 +34</option>
+              <option value="+49" data-code="DE" data-country="Allemagne">🇩🇪 +49</option>
+              <option value="+31" data-code="NL" data-country="Pays-Bas">🇳🇱 +31</option>
+              <option value="+352" data-code="LU" data-country="Luxembourg">🇱🇺 +352</option>
+              <option value="+351" data-code="PT" data-country="Portugal">🇵🇹 +351</option>
+              <option value="+43" data-code="AT" data-country="Autriche">🇦🇹 +43</option>
+              <option value="+30" data-code="GR" data-country="Grèce Grece">🇬🇷 +30</option>
+              <option value="+353" data-code="IE" data-country="Irlande">🇮🇪 +353</option>
+              <option value="+48" data-code="PL" data-country="Pologne">🇵🇱 +48</option>
+              <option value="+420" data-code="CZ" data-country="République tchèque Tchequie">🇨🇿 +420</option>
+              <option value="+36" data-code="HU" data-country="Hongrie">🇭🇺 +36</option>
+              <option value="+40" data-code="RO" data-country="Roumanie">🇷🇴 +40</option>
+              <option value="+380" data-code="UA" data-country="Ukraine">🇺🇦 +380</option>
+              <option value="+212" data-code="MA" data-country="Maroc">🇲🇦 +212</option>
+              <option value="+216" data-code="TN" data-country="Tunisie">🇹🇳 +216</option>
+              <option value="+213" data-code="DZ" data-country="Algérie Algerie">🇩🇿 +213</option>
+              <option value="+55" data-code="BR" data-country="Brésil Bresil">🇧🇷 +55</option>
+              <option value="+54" data-code="AR" data-country="Argentine">🇦🇷 +54</option>
+              <option value="+52" data-code="MX" data-country="Mexique">🇲🇽 +52</option>
+              <option value="+506" data-code="CR" data-country="Costa Rica">🇨🇷 +506</option>
+              <option value="+507" data-code="PA" data-country="Panama">🇵🇦 +507</option>
+              <option value="+27" data-code="ZA" data-country="Afrique du Sud">🇿🇦 +27</option>
+              <option value="+61" data-code="AU" data-country="Australie">🇦🇺 +61</option>
+              <option value="+971" data-code="AE" data-country="Émirats arabes unis Emirats">🇦🇪 +971</option>
+            </select>
+          </div>
           <input type="tel" id="telephone" data-i18n-placeholder="ph_phone" placeholder="600000000" required>
         </div>
 
@@ -1243,6 +1289,153 @@
       }
     };
 
+    function initialiserSelecteurPaysRecherche() {
+      const searchInput = document.getElementById('country_search');
+      const dropdown = document.getElementById('country_dropdown');
+      const selectEl = document.getElementById('country_code');
+      const phoneInput = document.getElementById('telephone');
+      if (!searchInput || !dropdown || !selectEl) return;
+
+      const normalize = (str) =>
+        String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .trim();
+
+      const countries = Array.from(selectEl.options).map((opt, index) => {
+        const flag = opt.textContent.trim().split(' ')[0] || '';
+        const dial = opt.value;
+        const code = opt.dataset.code || '';
+        const countryName = (opt.dataset.country || '').split(' ')[0] || code;
+        const searchBlob = normalize(`${code} ${dial} ${opt.dataset.country || ''} ${opt.textContent}`);
+        return {
+          index,
+          flag,
+          dial,
+          code,
+          countryName,
+          label: `${countryName} (${code} ${dial})`,
+          searchBlob
+        };
+      });
+
+      function appliquerPays(pays, focusTel = false) {
+        selectEl.selectedIndex = pays.index;
+        selectEl.value = pays.dial;
+        searchInput.value = pays.label;
+        dropdown.classList.add('hidden');
+        if (focusTel && phoneInput) {
+          phoneInput.focus();
+        }
+      }
+
+      function renderOptions(filtreTexte = '') {
+        const q = normalize(filtreTexte);
+        const isExactSelectedLabel = countries.some(c => normalize(c.label) === q);
+        const matches = (!q || isExactSelectedLabel)
+          ? countries
+          : countries.filter(c =>
+              c.searchBlob.includes(q) ||
+              normalize(c.code) === q ||
+              c.dial.replace('+', '') === q.replace('+', '')
+            );
+
+        dropdown.innerHTML = '';
+        if (matches.length === 0) {
+          dropdown.innerHTML = `<div class="country-option" style="opacity:0.7; cursor:default;">Aucun pays trouvé</div>`;
+          dropdown.classList.remove('hidden');
+          return null;
+        }
+
+        matches.forEach((c, idx) => {
+          const div = document.createElement('div');
+          div.className = 'country-option' + (idx === 0 && q && !isExactSelectedLabel ? ' active' : '');
+          div.textContent = `${c.flag} ${c.countryName} (${c.code} ${c.dial})`;
+          div.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            appliquerPays(c, true);
+          });
+          dropdown.appendChild(div);
+        });
+
+        dropdown.classList.remove('hidden');
+        return matches[0];
+      }
+
+      searchInput.addEventListener('focus', () => {
+        renderOptions('');
+      });
+
+      searchInput.addEventListener('input', () => {
+        const val = searchInput.value.trim();
+        const q = normalize(val);
+        renderOptions(val);
+
+        const exactMatch = countries.find(c =>
+          normalize(c.code) === q ||
+          c.dial === val ||
+          c.dial.replace('+', '') === q.replace('+', '') ||
+          normalize(c.countryName) === q
+        );
+
+        if (exactMatch) {
+          selectEl.selectedIndex = exactMatch.index;
+          selectEl.value = exactMatch.dial;
+          if (normalize(exactMatch.countryName) === q || normalize(exactMatch.code) === q || q === 'france') {
+            searchInput.value = exactMatch.label;
+          }
+        }
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const q = normalize(searchInput.value);
+          const firstMatch = countries.find(c =>
+            normalize(c.code) === q ||
+            c.dial === searchInput.value.trim() ||
+            c.dial.replace('+', '') === q.replace('+', '') ||
+            c.searchBlob.includes(q)
+          );
+          if (firstMatch) {
+            e.preventDefault();
+            appliquerPays(firstMatch, true);
+          }
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.add('hidden');
+          const q = normalize(searchInput.value);
+          const matched = countries.find(c =>
+            normalize(c.label) === q ||
+            normalize(c.code) === q ||
+            c.dial === searchInput.value.trim() ||
+            c.searchBlob.includes(q)
+          );
+          if (matched) {
+            selectEl.selectedIndex = matched.index;
+            selectEl.value = matched.dial;
+            searchInput.value = matched.label;
+          } else {
+            const current = countries[selectEl.selectedIndex] || countries[0];
+            searchInput.value = current.label;
+          }
+        }
+      });
+
+      const form = document.getElementById('minyanForm');
+      if (form) {
+        form.addEventListener('reset', () => {
+          setTimeout(() => {
+            const fr = countries[0];
+            if (fr) appliquerPays(fr, false);
+          }, 0);
+        });
+      }
+    }
+
     const firebaseConfig = {
       apiKey: "AIzaSyCS_1Xe9ZqrNyi1VCS5Cjg9vF1CGkU9oWI",
       authDomain: "minyan-vacances.firebaseapp.com",
@@ -1270,14 +1463,7 @@
       }
       initialiserSelecteursJours();
       initialiserMenuHebraique();
-
-      const countrySelect = document.getElementById('country_code');
-      const phoneInput = document.getElementById('telephone');
-      if (countrySelect && phoneInput) {
-        countrySelect.addEventListener('change', () => {
-          phoneInput.focus();
-        });
-      }
+      initialiserSelecteurPaysRecherche();
 
       setTimeout(() => {
         if (!map) initMap();
