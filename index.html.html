@@ -658,9 +658,10 @@
           <div class="col">
             <label for="periode_type" data-i18n="lbl_period_type">Période concernée :</label>
             <select id="periode_type">
-              <option value="semaine">🗓️ Toute la semaine & Chabbath</option>
-              <option value="chabbath">🕯️ Chabbath uniquement</option>
-              <option value="fetes">🍷 Fêtes (Yom Tov)</option>
+              <option value="semaine" data-i18n="opt_period_semaine">🗓️ Toute la semaine & Chabbath</option>
+              <option value="jours_semaine" data-i18n="opt_period_jours_semaine">📅 Jours de la semaine uniquement (Hol)</option>
+              <option value="chabbath" data-i18n="opt_period_chabbath">🕯️ Chabbath uniquement</option>
+              <option value="fetes" data-i18n="opt_period_fetes">🍷 Fêtes (Yom Tov)</option>
             </select>
           </div>
         </div>
@@ -669,9 +670,9 @@
           <div class="col">
             <label for="capacite_accueil" data-i18n="lbl_host_cap">Capacité d'accueil :</label>
             <select id="capacite_accueil">
-              <option value="deplacement">🚶 Peut se déplacer (Pas d'accueil)</option>
-              <option value="accueil_10">🏠 Peut accueillir chez soi (10+ pers.)</option>
-              <option value="accueil_20">🏛️ Grande salle / Accueil (20+ pers.)</option>
+              <option value="deplacement" data-i18n="opt_host_deplacement">🚶 Peut se déplacer (Pas d'accueil)</option>
+              <option value="accueil_10" data-i18n="opt_host_10">🏠 Peut accueillir chez soi (10+ pers.)</option>
+              <option value="accueil_20" data-i18n="opt_host_20">🏛️ Grande salle / Accueil (20+ pers.)</option>
             </select>
           </div>
         </div>
@@ -870,7 +871,19 @@
         chk_phone_auth: "J'accepte d'afficher mon numéro de téléphone aux membres connectés *",
         lbl_men_count: "Hommes / garçons (+13 ans) :",
         lbl_period_type: "Période concernée :",
+        opt_period_semaine: "🗓️ Toute la semaine & Chabbath",
+        opt_period_jours_semaine: "📅 Jours de la semaine uniquement (Hol)",
+        opt_period_chabbath: "🕯️ Chabbath uniquement",
+        opt_period_fetes: "🍷 Fêtes (Yom Tov)",
+        badge_period_jours_semaine: "📅 Jours de la semaine uniquement",
+        badge_period_chabbath: "🕯️ Chabbath uniquement",
+        badge_period_fetes: "🍷 Fêtes (Yom Tov)",
         lbl_host_cap: "Capacité d'accueil :",
+        opt_host_deplacement: "🚶 Peut se déplacer (Pas d'accueil)",
+        opt_host_10: "🏠 Peut accueillir chez soi (10+ pers.)",
+        opt_host_20: "🏛️ Grande salle / Accueil (20+ pers.)",
+        badge_host_10: "🏠 Accueil 10+ pers.",
+        badge_host_20: "🏛️ Accueil 20+ pers.",
         lbl_mode_type: "Type de déclaration :",
         mode_presence: "📍 Simple présence (Sans horaire)",
         mode_minyan: "🕌 Organisation de Minyan (Avec horaires)",
@@ -976,7 +989,19 @@
         chk_phone_auth: "I agree to display my phone number to logged-in members *",
         lbl_men_count: "Men / boys (13+ years):",
         lbl_period_type: "Period:",
+        opt_period_semaine: "🗓️ All week & Shabbat",
+        opt_period_jours_semaine: "📅 Weekdays only (Hol)",
+        opt_period_chabbath: "🕯️ Shabbat only",
+        opt_period_fetes: "🍷 Holidays (Yom Tov)",
+        badge_period_jours_semaine: "📅 Weekdays only",
+        badge_period_chabbath: "🕯️ Shabbat only",
+        badge_period_fetes: "🍷 Holidays (Yom Tov)",
         lbl_host_cap: "Hosting capacity:",
+        opt_host_deplacement: "🚶 Can travel (No hosting)",
+        opt_host_10: "🏠 Can host at home (10+ people)",
+        opt_host_20: "🏛️ Large room / Hosting (20+ people)",
+        badge_host_10: "🏠 Hosts 10+ people",
+        badge_host_20: "🏛️ Hosts 20+ people",
         lbl_mode_type: "Declaration type:",
         mode_presence: "📍 Presence only (No schedule)",
         mode_minyan: "🕌 Minyan Organization (With schedules)",
@@ -1082,7 +1107,19 @@
         chk_phone_auth: "אני מסכים להציג את מספר הטלפון שלי לחברים מחוברים *",
         lbl_men_count: "גברים / נערים (גיל 13+):",
         lbl_period_type: "תקופה:",
+        opt_period_semaine: "🗓️ כל השבוע ושבת",
+        opt_period_jours_semaine: "📅 ימי חול בלבד",
+        opt_period_chabbath: "🕯️ שבת בלבד",
+        opt_period_fetes: "🍷 חגים (יום טוב)",
+        badge_period_jours_semaine: "📅 ימי חול בלבד",
+        badge_period_chabbath: "🕯️ שבת בלבד",
+        badge_period_fetes: "🍷 חגים (יום טוב)",
         lbl_host_cap: "יכולת אירוח:",
+        opt_host_deplacement: "🚶 יכול להתנייד (ללא אירוח)",
+        opt_host_10: "🏠 יכול לארח בבית (10+ איש)",
+        opt_host_20: "🏛️ אולם גדול / אירוח (20+ איש)",
+        badge_host_10: "🏠 אירוח 10+ איש",
+        badge_host_20: "🏛️ אירוח 20+ איש",
         lbl_mode_type: "סוג הצהרה:",
         mode_presence: "📍 נוכחות בלבד (ללא שעות)",
         mode_minyan: "🕌 ארגון מיניין (כולל שעות תפילה)",
@@ -2127,16 +2164,18 @@
         html += s.offices.map(o => `<span class="badge-office">${echapperHtml(o)}</span>`).join(' ') + '<br>';
       }
 
-      if (s.periodeType === 'chabbath') {
-        html += `<span class="badge-fete">🕯️ Chabbath uniquement</span> `;
+      if (s.periodeType === 'jours_semaine') {
+        html += `<span class="badge-fete">${t('badge_period_jours_semaine')}</span> `;
+      } else if (s.periodeType === 'chabbath') {
+        html += `<span class="badge-fete">${t('badge_period_chabbath')}</span> `;
       } else if (s.periodeType === 'fetes') {
-        html += `<span class="badge-fete">🍷 Fêtes (Yom Tov)</span> `;
+        html += `<span class="badge-fete">${t('badge_period_fetes')}</span> `;
       }
 
       if (s.capaciteAccueil === 'accueil_10') {
-        html += `<span class="badge-host">🏠 Accueil 10+ pers.</span>`;
+        html += `<span class="badge-host">${t('badge_host_10')}</span>`;
       } else if (s.capaciteAccueil === 'accueil_20') {
-        html += `<span class="badge-host">🏛️ Accueil 20+ pers.</span>`;
+        html += `<span class="badge-host">${t('badge_host_20')}</span>`;
       }
       return html;
     }
