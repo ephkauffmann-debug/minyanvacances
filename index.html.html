@@ -1320,10 +1320,13 @@
         };
       });
 
+      let isEditing = false;
+
       function appliquerPays(pays, focusTel = false) {
         selectEl.selectedIndex = pays.index;
         selectEl.value = pays.dial;
         searchInput.value = pays.label;
+        isEditing = false;
         dropdown.classList.add('hidden');
         if (focusTel && phoneInput) {
           phoneInput.focus();
@@ -1332,8 +1335,7 @@
 
       function renderOptions(filtreTexte = '') {
         const q = normalize(filtreTexte);
-        const isExactSelectedLabel = countries.some(c => normalize(c.label) === q);
-        const matches = (!q || isExactSelectedLabel)
+        const matches = !q
           ? countries
           : countries.filter(c =>
               c.searchBlob.includes(q) ||
@@ -1345,12 +1347,12 @@
         if (matches.length === 0) {
           dropdown.innerHTML = `<div class="country-option" style="opacity:0.7; cursor:default;">Aucun pays trouvé</div>`;
           dropdown.classList.remove('hidden');
-          return null;
+          return;
         }
 
         matches.forEach((c, idx) => {
           const div = document.createElement('div');
-          div.className = 'country-option' + (idx === 0 && q && !isExactSelectedLabel ? ' active' : '');
+          div.className = 'country-option' + (idx === 0 && q ? ' active' : '');
           div.textContent = `${c.flag} ${c.countryName} (${c.code} ${c.dial})`;
           div.addEventListener('mousedown', (e) => {
             e.preventDefault();
@@ -1360,21 +1362,33 @@
         });
 
         dropdown.classList.remove('hidden');
-        return matches[0];
       }
 
       searchInput.addEventListener('focus', () => {
+        isEditing = true;
         renderOptions('');
+        setTimeout(() => searchInput.select(), 0);
+      });
+
+      searchInput.addEventListener('click', () => {
+        if (!isEditing) {
+          isEditing = true;
+          renderOptions('');
+          searchInput.select();
+        } else {
+          renderOptions(searchInput.value);
+        }
       });
 
       searchInput.addEventListener('input', () => {
-        const val = searchInput.value.trim();
+        isEditing = true;
+        const val = searchInput.value;
         const q = normalize(val);
         renderOptions(val);
 
         const exactMatch = countries.find(c =>
           normalize(c.code) === q ||
-          c.dial === val ||
+          c.dial === val.trim() ||
           c.dial.replace('+', '') === q.replace('+', '') ||
           normalize(c.countryName) === q
         );
@@ -1382,9 +1396,6 @@
         if (exactMatch) {
           selectEl.selectedIndex = exactMatch.index;
           selectEl.value = exactMatch.dial;
-          if (normalize(exactMatch.countryName) === q || normalize(exactMatch.code) === q || q === 'france') {
-            searchInput.value = exactMatch.label;
-          }
         }
       });
 
@@ -1401,19 +1412,28 @@
             e.preventDefault();
             appliquerPays(firstMatch, true);
           }
+        } else if (e.key === 'Escape') {
+          const current = countries[selectEl.selectedIndex] || countries[0];
+          appliquerPays(current, false);
         }
       });
 
       document.addEventListener('click', (e) => {
         if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
           dropdown.classList.add('hidden');
+          if (!isEditing) return;
+          isEditing = false;
+
           const q = normalize(searchInput.value);
-          const matched = countries.find(c =>
-            normalize(c.label) === q ||
-            normalize(c.code) === q ||
-            c.dial === searchInput.value.trim() ||
-            c.searchBlob.includes(q)
-          );
+          const matched = q
+            ? countries.find(c =>
+                normalize(c.label) === q ||
+                normalize(c.code) === q ||
+                c.dial === searchInput.value.trim() ||
+                c.searchBlob.includes(q)
+              )
+            : null;
+
           if (matched) {
             selectEl.selectedIndex = matched.index;
             selectEl.value = matched.dial;
