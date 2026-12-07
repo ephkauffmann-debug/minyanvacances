@@ -180,48 +180,13 @@
     html[dir="rtl"] .phone-group {
       flex-direction: row-reverse;
     }
-    .phone-group input {
-      flex: 1;
-    }
-
-    /* Sélecteur de pays avec recherche (FR / +33 / France) */
-    .country-picker-wrapper {
-      position: relative;
-      width: 195px;
+    .phone-group select {
+      width: 130px;
       flex-shrink: 0;
-    }
-    .country-picker-wrapper input {
       margin-top: 6px;
     }
-    .country-dropdown {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      max-height: 210px;
-      overflow-y: auto;
-      background: rgba(255, 255, 255, 0.98) !important;
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(0, 0, 0, 0.35);
-      border-radius: 10px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
-      z-index: 1000;
-    }
-    .country-option {
-      padding: 9px 12px;
-      cursor: pointer;
-      font-size: 0.9em;
-      font-weight: 600;
-      color: #000;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-      text-align: left;
-    }
-    html[dir="rtl"] .country-option {
-      text-align: right;
-    }
-    .country-option:hover,
-    .country-option.active {
-      background-color: rgba(29, 78, 216, 0.16);
+    .phone-group input {
+      flex: 1;
     }
 
     h1, h2, h3 { color: #000; margin-top: 0; letter-spacing: 0.3px; }
@@ -270,8 +235,8 @@
     html[dir="rtl"] .suggestion-item { text-align: right; }
     .suggestion-item:hover { background-color: rgba(0, 123, 255, 0.2); color: #000; font-weight: bold; }
 
-    .row { display: flex; gap: 14px; }
-    .col { flex: 1; }
+    .row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 180px; }
     
     button {
       display: block; width: 100%; margin-top: 18px; padding: 13px;
@@ -285,16 +250,29 @@
     .btn-secondary:hover { background-color: #4e555b; }
 
     .btn-danger {
-      background-color: #bd2130; color: white; padding: 6px 12px;
-      font-size: 0.85em; margin-top: 0; width: auto; border-radius: 6px;
+      background-color: #bd2130; color: white; padding: 6px 10px;
+      font-size: 0.82em; margin-top: 0; width: auto; border-radius: 6px; display: inline-block;
     }
     .btn-danger:hover { background-color: #a71d2a; }
+
+    .btn-edit {
+      background-color: #0d6efd; color: white; padding: 6px 10px;
+      font-size: 0.82em; margin-top: 0; width: auto; border-radius: 6px; display: inline-block; margin-right: 4px;
+    }
+    .btn-edit:hover { background-color: #0b5ed7; }
 
     .btn-warning {
       background-color: #117a8b; color: white; padding: 10px 14px;
       font-size: 0.9em; margin-top: 12px; width: auto; border-radius: 8px;
     }
     .btn-warning:hover { background-color: #0c5460; }
+
+    .wa-inline-link {
+      display: inline-block; background-color: #25d366; color: #fff !important;
+      padding: 2px 7px; border-radius: 5px; font-size: 0.8em; font-weight: bold;
+      text-decoration: none; margin-left: 5px;
+    }
+    .wa-inline-link:hover { background-color: #1eb853; }
 
     #map {
       height: 420px; width: 100%; border-radius: 10px;
@@ -391,6 +369,22 @@
       background-color: #0d6efd; color: white; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 0.9em;
     }
 
+    .filter-bar {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .filter-bar label {
+      margin-top: 0;
+      font-size: 0.82em;
+    }
+    .filter-bar select {
+      padding: 8px 10px;
+      font-size: 0.88em;
+    }
+
     /* Styles Chat / Messages de zone */
     .chat-box {
       max-height: 250px;
@@ -428,6 +422,10 @@
       margin-top: 0;
       width: auto;
       padding: 0 18px;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
     }
   </style>
 </head>
@@ -551,7 +549,7 @@
       <!-- Chat / Messages communautaires pour la zone -->
       <div class="card" style="border-top: 4px solid #6f42c1;">
         <h2 data-i18n="chat_title">💬 Messages & Organisation de la zone</h2>
-        <p style="font-size:0.82em; opacity:0.85; margin-top:-6px;">🔒 Les adresses, codes postaux et liens sont automatiquement bloqués.</p>
+        <p style="font-size:0.82em; opacity:0.85; margin-top:-6px;">🔒 Les adresses, codes postaux, numéros de téléphone et liens sont automatiquement bloqués.</p>
         <div id="chatContainer" class="chat-box">
           <p style="font-style:italic; opacity:0.7;">Aucun message pour cette zone pour le moment.</p>
         </div>
@@ -568,78 +566,102 @@
 
       <div class="card">
         <h2 data-i18n="list_title">Liste des foyers & participants trouvés</h2>
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="th_name">Nom</th>
-              <th data-i18n="th_phone">Téléphone</th>
-              <th data-i18n="th_men">+13 ans</th>
-              <th data-i18n="th_offices">Infos & Horaires</th>
-              <th data-i18n="th_city">Ville / Secteur</th>
-              <th data-i18n="th_dates">Dates</th>
-              <th data-i18n="th_action">Action</th>
-            </tr>
-          </thead>
-          <tbody id="listeInscrits"></tbody>
-        </table>
+        
+        <!-- Filtres de la liste -->
+        <div class="filter-bar">
+          <div class="row">
+            <div class="col">
+              <label for="filter_periode">Filtrer par période :</label>
+              <select id="filter_periode" onchange="resultatsBasControllerAffichage()">
+                <option value="all">Toutes périodes</option>
+                <option value="semaine">🗓️ Semaine & Chabbath</option>
+                <option value="chabbath">🕯️ Chabbath uniquement</option>
+                <option value="fetes">🍷 Fêtes (Yom Tov)</option>
+              </select>
+            </div>
+            <div class="col">
+              <label for="filter_accueil">Filtrer par accueil :</label>
+              <select id="filter_accueil" onchange="resultatsBasControllerAffichage()">
+                <option value="all">Tous</option>
+                <option value="accueil_only">🏠 Peut accueillir (10+ ou 20+)</option>
+              </select>
+            </div>
+            <div class="col">
+              <label for="filter_type">Type de fiche :</label>
+              <select id="filter_type" onchange="resultatsBasControllerAffichage()">
+                <option value="all">Tous</option>
+                <option value="minyan">🕌 Avec horaires de Minyan</option>
+                <option value="presence">📍 Simple présence</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_name">Nom</th>
+                <th data-i18n="th_phone">Téléphone</th>
+                <th data-i18n="th_men">+13 ans</th>
+                <th data-i18n="th_offices">Infos & Horaires</th>
+                <th data-i18n="th_city">Ville / Secteur</th>
+                <th data-i18n="th_dates">Dates</th>
+                <th data-i18n="th_action">Action</th>
+              </tr>
+            </thead>
+            <tbody id="listeInscrits"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
     <div id="publishContainer" class="card hidden" style="border-top: 4px solid #218838;">
-      <h2 data-i18n="publish_title">Publier ou Modifier mon Emplacement</h2>
+      <h2 id="publishHeading" data-i18n="publish_title">Publier ou Modifier mon Emplacement</h2>
       <p data-i18n="publish_desc">Inscrivez votre emplacement et vos participants :</p>
       
       <form id="minyanForm">
+        <input type="hidden" id="editing_sejour_id" value="">
+
         <label for="nom" data-i18n="lbl_name">Nom :</label>
         <input type="text" id="nom" data-i18n-placeholder="ph_name_optional" placeholder="Ex: Cohen (optionnel)">
 
-        <label for="country_search" data-i18n="lbl_phone">Numéro de téléphone :</label>
+        <label for="telephone" data-i18n="lbl_phone">Numéro de téléphone :</label>
         <div class="phone-group">
-          <div class="country-picker-wrapper">
-            <input
-              type="text"
-              id="country_search"
-              value="France (FR +33)"
-              placeholder="FR, +33 ou France..."
-              autocomplete="off"
-              aria-label="Rechercher un pays ou un indicatif"
-            >
-            <div id="country_dropdown" class="country-dropdown hidden"></div>
-            <select id="country_code" class="hidden" tabindex="-1">
-              <option value="+33" data-code="FR" data-country="France" selected>🇫🇷 +33</option>
-              <option value="+972" data-code="IL" data-country="Israël Israel">🇮🇱 +972</option>
-              <option value="+1" data-code="US" data-country="États-Unis Etats-Unis USA">🇺🇸 +1</option>
-              <option value="+1" data-code="CA" data-country="Canada">🇨🇦 +1</option>
-              <option value="+44" data-code="GB" data-country="Royaume-Uni UK Angleterre">🇬🇧 +44</option>
-              <option value="+32" data-code="BE" data-country="Belgique">🇧🇪 +32</option>
-              <option value="+41" data-code="CH" data-country="Suisse">🇨🇭 +41</option>
-              <option value="+39" data-code="IT" data-country="Italie">🇮🇹 +39</option>
-              <option value="+34" data-code="ES" data-country="Espagne">🇪🇸 +34</option>
-              <option value="+49" data-code="DE" data-country="Allemagne">🇩🇪 +49</option>
-              <option value="+31" data-code="NL" data-country="Pays-Bas">🇳🇱 +31</option>
-              <option value="+352" data-code="LU" data-country="Luxembourg">🇱🇺 +352</option>
-              <option value="+351" data-code="PT" data-country="Portugal">🇵🇹 +351</option>
-              <option value="+43" data-code="AT" data-country="Autriche">🇦🇹 +43</option>
-              <option value="+30" data-code="GR" data-country="Grèce Grece">🇬🇷 +30</option>
-              <option value="+353" data-code="IE" data-country="Irlande">🇮🇪 +353</option>
-              <option value="+48" data-code="PL" data-country="Pologne">🇵🇱 +48</option>
-              <option value="+420" data-code="CZ" data-country="République tchèque Tchequie">🇨🇿 +420</option>
-              <option value="+36" data-code="HU" data-country="Hongrie">🇭🇺 +36</option>
-              <option value="+40" data-code="RO" data-country="Roumanie">🇷🇴 +40</option>
-              <option value="+380" data-code="UA" data-country="Ukraine">🇺🇦 +380</option>
-              <option value="+212" data-code="MA" data-country="Maroc">🇲🇦 +212</option>
-              <option value="+216" data-code="TN" data-country="Tunisie">🇹🇳 +216</option>
-              <option value="+213" data-code="DZ" data-country="Algérie Algerie">🇩🇿 +213</option>
-              <option value="+55" data-code="BR" data-country="Brésil Bresil">🇧🇷 +55</option>
-              <option value="+54" data-code="AR" data-country="Argentine">🇦🇷 +54</option>
-              <option value="+52" data-code="MX" data-country="Mexique">🇲🇽 +52</option>
-              <option value="+506" data-code="CR" data-country="Costa Rica">🇨🇷 +506</option>
-              <option value="+507" data-code="PA" data-country="Panama">🇵🇦 +507</option>
-              <option value="+27" data-code="ZA" data-country="Afrique du Sud">🇿🇦 +27</option>
-              <option value="+61" data-code="AU" data-country="Australie">🇦🇺 +61</option>
-              <option value="+971" data-code="AE" data-country="Émirats arabes unis Emirats">🇦🇪 +971</option>
-            </select>
-          </div>
+          <select id="country_code">
+            <option value="+33" selected>🇫🇷 +33</option>
+            <option value="+972">🇮🇱 +972</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+1">🇨🇦 +1</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+32">🇧🇪 +32</option>
+            <option value="+41">🇨🇭 +41</option>
+            <option value="+39">🇮🇹 +39</option>
+            <option value="+34">🇪🇸 +34</option>
+            <option value="+49">🇩🇪 +49</option>
+            <option value="+31">🇳🇱 +31</option>
+            <option value="+352">🇱🇺 +352</option>
+            <option value="+351">🇵🇹 +351</option>
+            <option value="+43">🇦🇹 +43</option>
+            <option value="+30">🇬🇷 +30</option>
+            <option value="+353">🇮🇪 +353</option>
+            <option value="+48">🇵🇱 +48</option>
+            <option value="+420">🇨🇿 +420</option>
+            <option value="+36">🇭🇺 +36</option>
+            <option value="+40">🇷🇴 +40</option>
+            <option value="+380">🇺🇦 +380</option>
+            <option value="+212">🇲🇦 +212</option>
+            <option value="+216">🇹🇳 +216</option>
+            <option value="+213">🇩🇿 +213</option>
+            <option value="+55">🇧🇷 +55</option>
+            <option value="+54">🇦🇷 +54</option>
+            <option value="+52">🇲🇽 +52</option>
+            <option value="+506">🇨🇷 +506</option>
+            <option value="+507">🇵🇦 +507</option>
+            <option value="+27">🇿🇦 +27</option>
+            <option value="+61">🇦🇺 +61</option>
+            <option value="+971">🇦🇪 +971</option>
+          </select>
           <input type="tel" id="telephone" data-i18n-placeholder="ph_phone" placeholder="600000000" required>
         </div>
 
@@ -653,15 +675,14 @@
         <div class="row">
           <div class="col">
             <label for="nb_hommes" data-i18n="lbl_men_count">Hommes / garçons (+13 ans) :</label>
-            <input type="number" id="nb_hommes" min="1" value="1" required>
+            <input type="number" id="nb_hommes" min="1" max="100" value="1" required>
           </div>
           <div class="col">
             <label for="periode_type" data-i18n="lbl_period_type">Période concernée :</label>
             <select id="periode_type">
-              <option value="semaine" data-i18n="opt_period_semaine">🗓️ Toute la semaine & Chabbath</option>
-              <option value="jours_semaine" data-i18n="opt_period_jours_semaine">📅 Jours de la semaine uniquement (Hol)</option>
-              <option value="chabbath" data-i18n="opt_period_chabbath">🕯️ Chabbath uniquement</option>
-              <option value="fetes" data-i18n="opt_period_fetes">🍷 Fêtes (Yom Tov)</option>
+              <option value="semaine">🗓️ Toute la semaine & Chabbath</option>
+              <option value="chabbath">🕯️ Chabbath uniquement</option>
+              <option value="fetes">🍷 Fêtes (Yom Tov)</option>
             </select>
           </div>
         </div>
@@ -670,9 +691,9 @@
           <div class="col">
             <label for="capacite_accueil" data-i18n="lbl_host_cap">Capacité d'accueil :</label>
             <select id="capacite_accueil">
-              <option value="deplacement" data-i18n="opt_host_deplacement">🚶 Peut se déplacer (Pas d'accueil)</option>
-              <option value="accueil_10" data-i18n="opt_host_10">🏠 Peut accueillir chez soi (10+ pers.)</option>
-              <option value="accueil_20" data-i18n="opt_host_20">🏛️ Grande salle / Accueil (20+ pers.)</option>
+              <option value="deplacement">🚶 Peut se déplacer (Pas d'accueil)</option>
+              <option value="accueil_10">🏠 Peut accueillir chez soi (10+ pers.)</option>
+              <option value="accueil_20">🏛️ Grande salle / Accueil (20+ pers.)</option>
             </select>
           </div>
         </div>
@@ -767,7 +788,8 @@
           </div>
         </div>
 
-        <button type="submit" style="background-color: #218838; margin-top: 20px;" data-i18n="btn_submit_stay">Valider et enregistrer mon emplacement</button>
+        <button type="submit" id="btnSubmitStay" style="background-color: #218838; margin-top: 20px;" data-i18n="btn_submit_stay">Valider et enregistrer mon emplacement</button>
+        <button type="button" id="btnCancelEdit" class="btn-secondary hidden" onclick="annulerEditionSejour()">Annuler la modification</button>
       </form>
     </div>
 
@@ -871,19 +893,7 @@
         chk_phone_auth: "J'accepte d'afficher mon numéro de téléphone aux membres connectés *",
         lbl_men_count: "Hommes / garçons (+13 ans) :",
         lbl_period_type: "Période concernée :",
-        opt_period_semaine: "🗓️ Toute la semaine & Chabbath",
-        opt_period_jours_semaine: "📅 Jours de la semaine uniquement (Hol)",
-        opt_period_chabbath: "🕯️ Chabbath uniquement",
-        opt_period_fetes: "🍷 Fêtes (Yom Tov)",
-        badge_period_jours_semaine: "📅 Jours de la semaine uniquement",
-        badge_period_chabbath: "🕯️ Chabbath uniquement",
-        badge_period_fetes: "🍷 Fêtes (Yom Tov)",
         lbl_host_cap: "Capacité d'accueil :",
-        opt_host_deplacement: "🚶 Peut se déplacer (Pas d'accueil)",
-        opt_host_10: "🏠 Peut accueillir chez soi (10+ pers.)",
-        opt_host_20: "🏛️ Grande salle / Accueil (20+ pers.)",
-        badge_host_10: "🏠 Accueil 10+ pers.",
-        badge_host_20: "🏛️ Accueil 20+ pers.",
         lbl_mode_type: "Type de déclaration :",
         mode_presence: "📍 Simple présence (Sans horaire)",
         mode_minyan: "🕌 Organisation de Minyan (Avec horaires)",
@@ -936,6 +946,7 @@
         msg_dates_past: "Les dates ne peuvent pas être antérieures à aujourd'hui.",
         msg_dates_order: "La date de départ ne peut pas être antérieure à la date d'arrivée.",
         msg_stay_saved: "Emplacement enregistré avec succès !",
+        msg_stay_updated: "Emplacement modifié avec succès !",
         msg_enter_city_search: "Veuillez entrer ou sélectionner une ville.",
         msg_choose_city_list: "Veuillez choisir une ville dans la liste déroulante des suggestions.",
         msg_confirm_delete: "Voulez-vous vraiment supprimer cet emplacement ?",
@@ -944,6 +955,7 @@
         msg_no_stay_recorded: "Aucun emplacement enregistré.",
         point_clicked: "Point cliqué",
         btn_delete_table: "Supprimer",
+        btn_edit_table: "Modifier",
         hebrew_months: ["Tichri", "Heshvan", "Kislev", "Tevet", "Chevat", "Adar", "Nissan", "Iyar", "Sivan", "Tamouz", "Av", "Eloul"],
         hebrew_years: { "5786": "5786 (2025-2026)", "5787": "5787 (2026-2027)", "5788": "5788 (2027-2028)" }
       },
@@ -989,19 +1001,7 @@
         chk_phone_auth: "I agree to display my phone number to logged-in members *",
         lbl_men_count: "Men / boys (13+ years):",
         lbl_period_type: "Period:",
-        opt_period_semaine: "🗓️ All week & Shabbat",
-        opt_period_jours_semaine: "📅 Weekdays only (Hol)",
-        opt_period_chabbath: "🕯️ Shabbat only",
-        opt_period_fetes: "🍷 Holidays (Yom Tov)",
-        badge_period_jours_semaine: "📅 Weekdays only",
-        badge_period_chabbath: "🕯️ Shabbat only",
-        badge_period_fetes: "🍷 Holidays (Yom Tov)",
         lbl_host_cap: "Hosting capacity:",
-        opt_host_deplacement: "🚶 Can travel (No hosting)",
-        opt_host_10: "🏠 Can host at home (10+ people)",
-        opt_host_20: "🏛️ Large room / Hosting (20+ people)",
-        badge_host_10: "🏠 Hosts 10+ people",
-        badge_host_20: "🏛️ Hosts 20+ people",
         lbl_mode_type: "Declaration type:",
         mode_presence: "📍 Presence only (No schedule)",
         mode_minyan: "🕌 Minyan Organization (With schedules)",
@@ -1054,6 +1054,7 @@
         msg_dates_past: "Dates cannot be earlier than today.",
         msg_dates_order: "Departure date cannot be earlier than arrival date.",
         msg_stay_saved: "Location successfully saved!",
+        msg_stay_updated: "Location successfully updated!",
         msg_enter_city_search: "Please enter or select a city.",
         msg_choose_city_list: "Please choose a city from the suggestion list.",
         msg_confirm_delete: "Do you really want to delete this location?",
@@ -1062,6 +1063,7 @@
         msg_no_stay_recorded: "No locations recorded.",
         point_clicked: "Clicked point",
         btn_delete_table: "Delete",
+        btn_edit_table: "Edit",
         hebrew_months: ["Tishrei", "Cheschvan", "Kislev", "Tevet", "Shevat", "Adar", "Nisan", "Iyar", "Sivan", "Tammuz", "Av", "Elul"],
         hebrew_years: { "5786": "5786 (2025-2026)", "5787": "5787 (2026-2027)", "5788": "5788 (2027-2028)" }
       },
@@ -1107,19 +1109,7 @@
         chk_phone_auth: "אני מסכים להציג את מספר הטלפון שלי לחברים מחוברים *",
         lbl_men_count: "גברים / נערים (גיל 13+):",
         lbl_period_type: "תקופה:",
-        opt_period_semaine: "🗓️ כל השבוע ושבת",
-        opt_period_jours_semaine: "📅 ימי חול בלבד",
-        opt_period_chabbath: "🕯️ שבת בלבד",
-        opt_period_fetes: "🍷 חגים (יום טוב)",
-        badge_period_jours_semaine: "📅 ימי חול בלבד",
-        badge_period_chabbath: "🕯️ שבת בלבד",
-        badge_period_fetes: "🍷 חגים (יום טוב)",
         lbl_host_cap: "יכולת אירוח:",
-        opt_host_deplacement: "🚶 יכול להתנייד (ללא אירוח)",
-        opt_host_10: "🏠 יכול לארח בבית (10+ איש)",
-        opt_host_20: "🏛️ אולם גדול / אירוח (20+ איש)",
-        badge_host_10: "🏠 אירוח 10+ איש",
-        badge_host_20: "🏛️ אירוח 20+ איש",
         lbl_mode_type: "סוג הצהרה:",
         mode_presence: "📍 נוכחות בלבד (ללא שעות)",
         mode_minyan: "🕌 ארגון מיניין (כולל שעות תפילה)",
@@ -1172,6 +1162,7 @@
         msg_dates_past: "התאריכים לא יכולים להיות מוקדמים מהיום.",
         msg_dates_order: "תאריך העזיבה לא יכול להיות מוקדם מתאריך ההגעה.",
         msg_stay_saved: "המיקום נשמר בהצלחה!",
+        msg_stay_updated: "המיקום עודכן בהצלחה!",
         msg_enter_city_search: "אנא הזן או בחר עיר.",
         msg_choose_city_list: "אנא בחר עיר מרשימת ההצעות.",
         msg_confirm_delete: "האם אתה בטוח שברצונך למחוק מיקום זה?",
@@ -1180,6 +1171,7 @@
         msg_no_stay_recorded: "אין מיקומים רשומים.",
         point_clicked: "נקודה שנלחצה",
         btn_delete_table: "מחק",
+        btn_edit_table: "ערוך",
         hebrew_months: ["תשרי", "חשוון", "כסלו", "טבת", "שבט", "אדר", "ניסן", "אייר", "סיון", "תמוז", "אב", "אלול"],
         hebrew_years: { "5786": "תשפ״ו (5786)", "5787": "תשפ״ז (5787)", "5788": "תשפ״ח (5788)" }
       }
@@ -1199,11 +1191,12 @@
         .replace(/'/g, '&#39;');
     }
 
-    function contientAdresseOuLien(texte) {
+    function contientInfoInterditeChat(texte) {
       const motifsInterdits = [
-        /\b\d{5}\b/,
+        /\b\d{2}\s?\d{3}\b/, // Code postal (ex: 75001 ou 75 001)
         /\b(rue|avenue|av\.?|boulevard|bd\.?|impasse|chemin|all[ée]e|place|route|rte|square|quai|cours)\b/i,
-        /https?:\/\/|www\./i
+        /https?:\/\/|www\./i, // Liens web
+        /(\+33|\+972|0[1-9])([\s.-]?\d{2}){4}/ // Numéros de téléphone
       ];
       return motifsInterdits.some(regex => regex.test(texte));
     }
@@ -1326,176 +1319,6 @@
       }
     };
 
-    function initialiserSelecteurPaysRecherche() {
-      const pickerWrapper = document.querySelector('.country-picker-wrapper');
-      const searchInput = document.getElementById('country_search');
-      const dropdown = document.getElementById('country_dropdown');
-      const selectEl = document.getElementById('country_code');
-      const phoneInput = document.getElementById('telephone');
-      if (!pickerWrapper || !searchInput || !dropdown || !selectEl) return;
-
-      const normalize = (str) =>
-        String(str || '')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .trim();
-
-      const countries = Array.from(selectEl.options).map((opt, index) => {
-        const dial = opt.value.trim();
-        const dialDigits = dial.replace(/\D/g, '');
-        const code = (opt.dataset.code || '').trim();
-        const countryAttr = opt.dataset.country || '';
-        const countryName = countryAttr.split(' ')[0] || code;
-        const searchBlob = normalize(`${code} ${dial} ${dialDigits} ${countryAttr}`);
-        return {
-          index,
-          dial,
-          dialDigits,
-          code,
-          countryName,
-          label: `${countryName} (${code} ${dial})`,
-          searchBlob
-        };
-      });
-
-      function fermerListe() {
-        dropdown.classList.add('hidden');
-      }
-
-      function trouverCorrespondance(texteBrut) {
-        const raw = String(texteBrut || '').trim();
-        const q = normalize(raw);
-        const digits = raw.replace(/\D/g, '');
-        if (!q && !digits) return null;
-
-        const exact = countries.find(c =>
-          normalize(c.code) === q ||
-          c.dial === raw ||
-          (digits.length >= 1 && c.dialDigits === digits) ||
-          normalize(c.countryName) === q ||
-          normalize(c.label) === q
-        );
-        if (exact) return exact;
-
-        return countries.find(c =>
-          c.searchBlob.includes(q) ||
-          (digits.length >= 2 && c.dialDigits.startsWith(digits))
-        ) || null;
-      }
-
-      function selectionnerPays(pays, focusTel = false) {
-        if (!pays) return;
-        selectEl.selectedIndex = pays.index;
-        selectEl.value = pays.dial;
-        searchInput.value = pays.label;
-        fermerListe();
-        if (focusTel && phoneInput) {
-          phoneInput.focus();
-        }
-      }
-
-      function afficherListe(filtreTexte = '') {
-        const raw = String(filtreTexte || '').trim();
-        const q = normalize(raw);
-        const digits = raw.replace(/\D/g, '');
-
-        const currentSelected = countries[selectEl.selectedIndex];
-        const isAlreadyFullLabel = currentSelected && normalize(raw) === normalize(currentSelected.label);
-
-        const matches = (!q && !digits) || isAlreadyFullLabel
-          ? countries
-          : countries.filter(c =>
-              c.searchBlob.includes(q) ||
-              normalize(c.code).startsWith(q) ||
-              (digits.length > 0 && c.dialDigits.includes(digits))
-            );
-
-        dropdown.innerHTML = '';
-        if (matches.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'country-option';
-          empty.style.opacity = '0.7';
-          empty.style.cursor = 'default';
-          empty.textContent = 'Aucun pays trouvé';
-          dropdown.appendChild(empty);
-          dropdown.classList.remove('hidden');
-          return;
-        }
-
-        matches.forEach((c, idx) => {
-          const item = document.createElement('div');
-          const isSelected = c.index === selectEl.selectedIndex;
-          item.className = 'country-option' + ((idx === 0 && !isAlreadyFullLabel && (q || digits)) || (!q && !digits && isSelected) ? ' active' : '');
-          item.textContent = `${c.code} — ${c.countryName} (${c.dial})`;
-          item.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            selectionnerPays(c, false);
-          });
-          dropdown.appendChild(item);
-        });
-
-        dropdown.classList.remove('hidden');
-      }
-
-      searchInput.addEventListener('focus', () => {
-        afficherListe('');
-        setTimeout(() => searchInput.select(), 0);
-      });
-
-      searchInput.addEventListener('click', () => {
-        afficherListe(searchInput.value);
-      });
-
-      searchInput.addEventListener('input', () => {
-        const match = trouverCorrespondance(searchInput.value);
-        if (match) {
-          selectEl.selectedIndex = match.index;
-          selectEl.value = match.dial;
-        }
-        afficherListe(searchInput.value);
-      });
-
-      searchInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          const match = trouverCorrespondance(searchInput.value);
-          if (match) {
-            e.preventDefault();
-            selectionnerPays(match, false);
-          }
-        } else if (e.key === 'Escape') {
-          e.preventDefault();
-          const courant = countries[selectEl.selectedIndex] || countries[0];
-          selectionnerPays(courant, false);
-        }
-      });
-
-      document.addEventListener('mousedown', (e) => {
-        if (!pickerWrapper.contains(e.target)) {
-          const match = trouverCorrespondance(searchInput.value);
-          const courant = match || countries[selectEl.selectedIndex] || countries[0];
-          selectionnerPays(courant, false);
-        }
-      });
-
-      const form = document.getElementById('minyanForm');
-      if (form) {
-        form.addEventListener('reset', () => {
-          setTimeout(() => {
-            if (countries[0]) selectionnerPays(countries[0], false);
-          }, 0);
-        });
-      }
-
-      const initial = countries[selectEl.selectedIndex] || countries[0];
-      if (initial) {
-        selectEl.selectedIndex = initial.index;
-        selectEl.value = initial.dial;
-        searchInput.value = initial.label;
-      }
-    }
-
     const firebaseConfig = {
       apiKey: "AIzaSyCS_1Xe9ZqrNyi1VCS5Cjg9vF1CGkU9oWI",
       authDomain: "minyan-vacances.firebaseapp.com",
@@ -1523,7 +1346,24 @@
       }
       initialiserSelecteursJours();
       initialiserMenuHebraique();
-      initialiserSelecteurPaysRecherche();
+
+      const countrySelect = document.getElementById('country_code');
+      const phoneInput = document.getElementById('telephone');
+      if (countrySelect && phoneInput) {
+        countrySelect.addEventListener('change', () => {
+          phoneInput.focus();
+        });
+      }
+
+      const chatInput = document.getElementById('chatInput');
+      if (chatInput) {
+        chatInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            envoyerMessageZone();
+          }
+        });
+      }
 
       setTimeout(() => {
         if (!map) initMap();
@@ -1586,7 +1426,11 @@
     function formatTelephoneProtege(phoneStr) {
       const safePhone = echapperHtml(phoneStr);
       if (auth && auth.currentUser) {
-        return `<a href="tel:${safePhone}" style="color: #004085;"><strong>${safePhone}</strong></a>`;
+        const waDigits = String(phoneStr || '').replace(/[^\d]/g, '');
+        const waBtn = waDigits
+          ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" class="wa-inline-link" title="Contacter sur WhatsApp">WA</a>`
+          : '';
+        return `<a href="tel:${safePhone}" style="color: #004085;"><strong>${safePhone}</strong></a>${waBtn}`;
       } else {
         const visibleParts = safePhone.split(' ');
         const code = visibleParts[0] || '';
@@ -1876,6 +1720,74 @@
       });
     }
 
+    window.preparerEditionSejour = function(id) {
+      const s = sejours.find(item => item.id === id);
+      if (!s) return;
+
+      document.getElementById('editing_sejour_id').value = s.id;
+      document.getElementById('nom').value = s.nom || '';
+
+      // Extraire l'indicatif et le numéro
+      const parts = (s.telephone || '').split(' ');
+      if (parts.length > 1 && parts[0].startsWith('+')) {
+        document.getElementById('country_code').value = parts[0];
+        document.getElementById('telephone').value = parts.slice(1).join('');
+      } else {
+        document.getElementById('telephone').value = s.telephone || '';
+      }
+
+      document.getElementById('autoriser_tel').checked = true;
+      document.getElementById('nb_hommes').value = s.nbHommes || 1;
+      document.getElementById('periode_type').value = s.periodeType || 'semaine';
+      document.getElementById('capacite_accueil').value = s.capaciteAccueil || 'deplacement';
+
+      const mode = s.typeDeclaration === 'minyan' ? 'minyan' : 'presence';
+      document.querySelector(`input[name="type_declaration"][value="${mode}"]`).checked = true;
+      toggleModeDeclaration(mode);
+
+      if (mode === 'minyan' && Array.isArray(s.offices)) {
+        const ch = s.offices.find(o => o.startsWith('Chaharit'));
+        const mi = s.offices.find(o => o.startsWith('Minha'));
+        const ar = s.offices.find(o => o.startsWith('Arvit'));
+        document.getElementById('chk_chaharit').checked = !!ch;
+        if (ch && ch.match(/\(([^)]+)\)/)) document.getElementById('time_chaharit').value = ch.match(/\(([^)]+)\)/)[1];
+        document.getElementById('chk_minha').checked = !!mi;
+        if (mi && mi.match(/\(([^)]+)\)/)) document.getElementById('time_minha').value = mi.match(/\(([^)]+)\)/)[1];
+        document.getElementById('chk_arvit').checked = !!ar;
+        if (ar && ar.match(/\(([^)]+)\)/)) document.getElementById('time_arvit').value = ar.match(/\(([^)]+)\)/)[1];
+      }
+
+      document.getElementById('adresse_input').value = s.lieu || '';
+      selectedLocationForm = {
+        label: s.lieu,
+        city: s.lieu,
+        postcode: '',
+        lat: s.lat,
+        lon: s.lon,
+        keepCoords: true
+      };
+
+      document.getElementById('utiliser_hebraique').checked = false;
+      toggleCalendrierHebraique();
+      if (s.dateDebut) document.getElementById('date_debut').value = s.dateDebut;
+      if (s.dateFin) document.getElementById('date_fin').value = s.dateFin;
+
+      document.getElementById('btnSubmitStay').textContent = "Enregistrer les modifications";
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      publishContainer.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.annulerEditionSejour = function() {
+      document.getElementById('minyanForm').reset();
+      document.getElementById('editing_sejour_id').value = '';
+      document.getElementById('nb_hommes').value = "1";
+      selectedLocationForm = null;
+      toggleModeDeclaration('presence');
+      document.getElementById('btnSubmitStay').textContent = t('btn_submit_stay');
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+      initialiserChampsDates();
+    };
+
     document.getElementById('minyanForm').addEventListener('submit', function(e) {
       e.preventDefault();
 
@@ -1953,17 +1865,21 @@
         }
       }
 
-      const offsetLat = (Math.random() - 0.5) * 0.006;
-      const offsetLon = (Math.random() - 0.5) * 0.006;
-      const lat = selectedLocationForm.lat + offsetLat;
-      const lon = selectedLocationForm.lon + offsetLon;
+      let lat = selectedLocationForm.lat;
+      let lon = selectedLocationForm.lon;
+      if (!selectedLocationForm.keepCoords) {
+        lat += (Math.random() - 0.5) * 0.006;
+        lon += (Math.random() - 0.5) * 0.006;
+      }
       
       const lieuAffichage = selectedLocationForm.postcode 
         ? `${selectedLocationForm.city} (${selectedLocationForm.postcode})`
         : selectedLocationForm.city;
 
-      const newRef = rtdb.ref('sejours').push();
-      newRef.set({
+      const editingId = document.getElementById('editing_sejour_id').value;
+      const targetRef = editingId ? rtdb.ref('sejours/' + editingId) : rtdb.ref('sejours').push();
+
+      targetRef.set({
         nom: nom,
         telephone: telephone,
         nbHommes: nbHommes,
@@ -1977,15 +1893,10 @@
         datesAffichage: datesAffichage,
         lat: lat,
         lon: lon,
-        userId: auth.currentUser.uid,
-        userEmail: auth.currentUser.email
+        userId: auth.currentUser.uid
       }).then(() => {
-        showAlert(t('msg_stay_saved'));
-        this.reset();
-        document.getElementById('nb_hommes').value = "1";
-        selectedLocationForm = null;
-        toggleModeDeclaration('presence');
-        initialiserChampsDates();
+        showAlert(editingId ? t('msg_stay_updated') : t('msg_stay_saved'));
+        annulerEditionSejour();
         initialiserSelecteursJours();
         initialiserMenuHebraique();
       }).catch(err => {
@@ -2004,7 +1915,7 @@
           Object.keys(val).forEach(key => {
             const item = val[key];
             if (item.dateFin && item.dateFin < aujourdHuiStr) {
-              if (auth && auth.currentUser) {
+              if (auth && auth.currentUser && item.userId === auth.currentUser.uid) {
                 rtdb.ref('sejours/' + key).remove();
               }
             } else {
@@ -2037,6 +1948,7 @@
         rtdb.ref('sejours/' + id).remove()
           .then(() => {
             if (selectedSejourId === id) selectedSejourId = null;
+            if (document.getElementById('editing_sejour_id').value === id) annulerEditionSejour();
             showAlert(t('msg_stay_deleted'));
           })
           .catch(err => showAlert("Erreur : " + err.message, true));
@@ -2070,7 +1982,6 @@
       } else {
         ref.set({
           ville: selectedLocationSearch.label,
-          email: auth.currentUser.email,
           date: new Date().toISOString()
         }).then(() => showAlert("🔔 Vous êtes abonné aux alertes pour " + selectedLocationSearch.label));
       }
@@ -2095,8 +2006,8 @@
       const texte = input.value.trim();
       if (!texte) return;
 
-      if (contientAdresseOuLien(texte)) {
-        showAlert("🔒 Pour votre sécurité, les adresses, codes postaux et liens sont interdits dans le chat.", true);
+      if (contientInfoInterditeChat(texte)) {
+        showAlert("🔒 Pour votre sécurité, les adresses, codes postaux, numéros de téléphone et liens sont interdits dans le chat.", true);
         return;
       }
 
@@ -2112,7 +2023,7 @@
       }).then(() => {
         input.value = '';
       }).catch(() => {
-        showAlert("🔒 Message refusé par les règles de sécurité (adresse ou lien détecté).", true);
+        showAlert("🔒 Message refusé par les règles de sécurité (adresse, téléphone ou lien détecté).", true);
       });
     }
 
@@ -2164,18 +2075,16 @@
         html += s.offices.map(o => `<span class="badge-office">${echapperHtml(o)}</span>`).join(' ') + '<br>';
       }
 
-      if (s.periodeType === 'jours_semaine') {
-        html += `<span class="badge-fete">${t('badge_period_jours_semaine')}</span> `;
-      } else if (s.periodeType === 'chabbath') {
-        html += `<span class="badge-fete">${t('badge_period_chabbath')}</span> `;
+      if (s.periodeType === 'chabbath') {
+        html += `<span class="badge-fete">🕯️ Chabbath uniquement</span> `;
       } else if (s.periodeType === 'fetes') {
-        html += `<span class="badge-fete">${t('badge_period_fetes')}</span> `;
+        html += `<span class="badge-fete">🍷 Fêtes (Yom Tov)</span> `;
       }
 
       if (s.capaciteAccueil === 'accueil_10') {
-        html += `<span class="badge-host">${t('badge_host_10')}</span>`;
+        html += `<span class="badge-host">🏠 Accueil 10+ pers.</span>`;
       } else if (s.capaciteAccueil === 'accueil_20') {
-        html += `<span class="badge-host">${t('badge_host_20')}</span>`;
+        html += `<span class="badge-host">🏛️ Accueil 20+ pers.</span>`;
       }
       return html;
     }
@@ -2242,9 +2151,21 @@
       const centerLat = selectedLocationSearch.lat;
       const centerLon = selectedLocationSearch.lon;
 
-      const sejoursAffiches = sejours.filter(s => {
+      const filterPeriode = document.getElementById('filter_periode') ? document.getElementById('filter_periode').value : 'all';
+      const filterAccueil = document.getElementById('filter_accueil') ? document.getElementById('filter_accueil').value : 'all';
+      const filterType = document.getElementById('filter_type') ? document.getElementById('filter_type').value : 'all';
+
+      const sejoursZone = sejours.filter(s => {
         const dist = calculerDistanceKm(centerLat, centerLon, s.lat, s.lon);
         return dist <= rayonKm;
+      });
+
+      const sejoursAffiches = sejoursZone.filter(s => {
+        if (filterPeriode !== 'all' && (s.periodeType || 'semaine') !== filterPeriode) return false;
+        if (filterAccueil === 'accueil_only' && s.capaciteAccueil !== 'accueil_10' && s.capaciteAccueil !== 'accueil_20') return false;
+        if (filterType === 'minyan' && s.typeDeclaration !== 'minyan') return false;
+        if (filterType === 'presence' && s.typeDeclaration === 'minyan') return false;
+        return true;
       });
 
       if (circleLayer) map.removeLayer(circleLayer);
@@ -2293,6 +2214,7 @@
           const datesTexte = echapperHtml(s.datesAffichage || `${s.dateDebut} -> ${s.dateFin}`);
           const telFormate = formatTelephoneProtege(s.telephone);
           const badgesHtml = formaterBadgesDetails(s);
+          const idSafe = echapperHtml(s.id);
 
           const tr = document.createElement('tr');
           tr.style.cursor = 'pointer';
@@ -2304,7 +2226,7 @@
             <td><strong>${echapperHtml(s.lieu)}</strong></td>
             <td>${datesTexte}</td>
             <td>
-              ${isOwner ? `<button class="btn-danger" onclick="event.stopPropagation(); supprimerSejour('${echapperHtml(s.id)}')">${t('btn_delete_table')}</button>` : '-'}
+              ${isOwner ? `<button class="btn-edit" onclick="event.stopPropagation(); preparerEditionSejour('${idSafe}')">${t('btn_edit_table')}</button><button class="btn-danger" onclick="event.stopPropagation(); supprimerSejour('${idSafe}')">${t('btn_delete_table')}</button>` : '-'}
             </td>
           `;
 
@@ -2320,10 +2242,10 @@
       }
 
       totauxContainer.innerHTML = '';
-      if (sejoursAffiches.length === 0) {
+      if (sejoursZone.length === 0) {
         totauxContainer.innerHTML = `<p>${t('msg_no_stay_recorded')}</p>`;
       } else {
-        const totalHommesZone = sejoursAffiches.reduce((sum, s) => sum + s.nbHommes, 0);
+        const totalHommesZone = sejoursZone.reduce((sum, s) => sum + s.nbHommes, 0);
         const statusDiv = document.createElement('div');
         if (totalHommesZone >= 10) {
           statusDiv.className = 'minyan-status-card minyan-ok';
