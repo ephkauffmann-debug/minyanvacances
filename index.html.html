@@ -9,7 +9,2441 @@
   <!-- Configuration PWA (Application mobile) -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0056b3">
+  <!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <link rel="icon" href="img.png.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="MXbLzV9KJPryAAM-U8z5WsLBk0DwShdZY6ee9-m39Wo" />
   
+  <!-- Configuration PWA (Application mobile) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0056b3">
+  
+  <title data-i18n="meta_title">Minyan en vacances - Trouver un minyan en vacances en France</title>
+  <meta name="description" content="Trouvez facilement un minyan, organisez vos vacances et connectez-vous avec d'autres vacanciers en France. Géolocalisation, entraide et comptage communautaire à Saint-Gervais, Chamonix, Megève et toute la France.">
+  <meta name="keywords" content="minyan, minyan vacances, minyan saint gervais, minyan chamonix, minyan megeve, tfillah vacances, minyan haute savoie">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://minyan-vacances.vercel.app/">
+
+  <!-- Balises pour Google et Réseaux Sociaux -->
+  <meta property="og:site_name" content="Minyan en vacances">
+  <meta property="og:title" content="Minyan en vacances">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="img.png.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Minyan en vacances",
+    "alternateName": ["Minyan Vacances", "minyan-vacances"],
+    "url": "https://minyan-vacances.vercel.app/"
+  }
+  </script>
+
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://www.gstatic.com">
+  <link rel="preconnect" href="https://api-adresse.data.gouv.fr">
+
+  <!-- Leaflet CSS non bloquant -->
+  <link rel="preload" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></noscript>
+  
+  <!-- Leaflet JS en defer -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+  <!-- qrious pour générer le QR Code dynamiquement -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 15px;
+      background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=compress&w=800&q=60');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #000;
+      box-sizing: border-box;
+      transition: direction 0.3s ease;
+      position: relative;
+    }
+
+    .header-qr-container {
+      background: #ffffff;
+      padding: 3px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .header-qr-container canvas {
+      width: 38px !important;
+      height: 38px !important;
+      display: block;
+      border-radius: 4px;
+    }
+
+    .lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 5px;
+      margin-bottom: 15px;
+    }
+    .lang-bar button {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 12px;
+      font-size: 0.85em;
+      background-color: rgba(255, 255, 255, 0.9);
+      color: #000;
+      border: 1px solid rgba(0,0,0,0.2);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-bar button:hover {
+      background-color: #0056b3;
+      color: #fff;
+    }
+    
+    .logo-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .logo-container img {
+      max-width: 220px;
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+      border-radius: 50%;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      border: 4px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .card, .top-bar, table, .autocomplete-wrapper input, input, select, textarea {
+      background: rgba(255, 255, 255, 0.85) !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      color: #000 !important;
+    }
+
+    .card {
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      margin-bottom: 24px;
+    }
+
+    .top-bar {
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      margin-bottom: 24px;
+      color: #000;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    input, select, textarea {
+      display: block;
+      width: 100%;
+      padding: 11px 14px;
+      margin-top: 6px;
+      box-sizing: border-box;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95em;
+      color: #000 !important;
+      font-family: inherit;
+    }
+
+    input::placeholder, textarea::placeholder { color: rgba(0, 0, 0, 0.7); }
+
+    .phone-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    html[dir="rtl"] .phone-group {
+      flex-direction: row-reverse;
+    }
+    .phone-group select {
+      width: 130px;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .phone-group input {
+      flex: 1;
+    }
+
+    h1, h2, h3 { color: #000; margin-top: 0; letter-spacing: 0.3px; }
+    label { display: block; margin-top: 14px; font-weight: 700; font-size: 0.9em; color: #000; }
+
+    .password-wrapper { position: relative; }
+    .password-wrapper input { padding-right: 45px; }
+    html[dir="rtl"] .password-wrapper input { padding-right: 14px; padding-left: 45px; }
+    .toggle-password {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; font-size: 1.2em;
+      padding: 0; margin: 0; width: auto; color: #000;
+    }
+    html[dir="rtl"] .toggle-password { right: auto; left: 12px; }
+
+    .checkbox-container {
+      background-color: rgba(255, 255, 255, 0.7) !important;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      border-radius: 10px; padding: 14px; margin-top: 16px;
+    }
+
+    .checkbox-label {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-weight: bold; font-size: 0.9em; cursor: pointer; color: #000; margin-top: 0;
+    }
+    .checkbox-label input { width: auto; margin-top: 2px; cursor: pointer; background: transparent !important; }
+
+    .privacy-notice {
+      font-size: 0.85em; color: #000; background: rgba(255, 255, 255, 0.7) !important;
+      padding: 12px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, 0.2); margin-top: 16px; line-height: 1.4;
+    }
+    
+    .autocomplete-wrapper { position: relative; }
+    .suggestions-list {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: rgba(255, 255, 255, 0.98) !important; backdrop-filter: blur(10px) !important;
+      border: 1px solid rgba(0, 0, 0, 0.3); border-top: none; border-radius: 0 0 10px 10px;
+      max-height: 200px; overflow-y: auto; z-index: 1000; box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    .suggestion-item {
+      padding: 11px 14px; cursor: pointer; font-size: 0.9em;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1); color: #000; font-weight: 500;
+      text-align: left;
+    }
+    html[dir="rtl"] .suggestion-item { text-align: right; }
+    .suggestion-item:hover { background-color: rgba(0, 123, 255, 0.2); color: #000; font-weight: bold; }
+
+    .row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 165px; }
+    
+    button {
+      display: block; width: 100%; margin-top: 18px; padding: 13px;
+      background-color: #0056b3; color: white; border: none; border-radius: 10px;
+      font-weight: bold; font-size: 1em; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      transition: background-color 0.2s;
+    }
+    button:hover { background-color: #004085; }
+    
+    .btn-secondary { background-color: #5a6268; }
+    .btn-secondary:hover { background-color: #4e555b; }
+
+    .btn-danger {
+      background-color: #bd2130; color: white; padding: 5px 9px;
+      font-size: 0.8em; margin-top: 2px; width: auto; border-radius: 6px; display: inline-block;
+    }
+    .btn-danger:hover { background-color: #a71d2a; }
+
+    .btn-edit {
+      background-color: #0d6efd; color: white; padding: 5px 9px;
+      font-size: 0.8em; margin-top: 2px; width: auto; border-radius: 6px; display: inline-block; margin-right: 4px;
+    }
+    .btn-edit:hover { background-color: #0b5ed7; }
+
+    .btn-copy {
+      background-color: #495057; color: white; padding: 5px 9px;
+      font-size: 0.8em; margin-top: 2px; width: auto; border-radius: 6px; display: inline-block; margin-right: 4px;
+    }
+    .btn-copy:hover { background-color: #343a40; }
+
+    .btn-reset-filters {
+      background-color: #6c757d; color: white; padding: 7px 12px;
+      font-size: 0.85em; margin-top: 10px; width: auto; border-radius: 8px; display: inline-block;
+    }
+    .btn-reset-filters:hover { background-color: #5a6268; }
+
+    .btn-warning {
+      background-color: #117a8b; color: white; padding: 10px 14px;
+      font-size: 0.9em; margin-top: 12px; width: auto; border-radius: 8px;
+    }
+    .btn-warning:hover { background-color: #0c5460; }
+
+    .wa-inline-link {
+      display: inline-block; background-color: #25d366; color: #fff !important;
+      padding: 2px 7px; border-radius: 5px; font-size: 0.8em; font-weight: bold;
+      text-decoration: none; margin-left: 5px;
+    }
+    .wa-inline-link:hover { background-color: #1eb853; }
+
+    #map {
+      height: 420px; width: 100%; border-radius: 10px;
+      margin-top: 12px; z-index: 1; border: 1px solid rgba(0,0,0,0.3);
+    }
+
+    th, td {
+      border: 1px solid rgba(0, 0, 0, 0.2); padding: 9px; text-align: left; font-size: 0.86em; color: #000;
+    }
+    html[dir="rtl"] th, html[dir="rtl"] td { text-align: right; }
+    th { background-color: rgba(230, 235, 240, 0.9) !important; color: #000; font-weight: 700; }
+    td { background-color: rgba(255, 255, 255, 0.6) !important; font-weight: 500; }
+    
+    .minyan-status-card {
+      padding: 16px; border-radius: 10px; text-align: center;
+      margin-top: 12px; font-weight: bold; line-height: 1.5;
+    }
+    .minyan-ok {
+      background-color: rgba(40, 167, 69, 0.4) !important; backdrop-filter: blur(8px);
+      color: #000; border: 1px solid rgba(40, 167, 69, 0.8);
+    }
+    .minyan-missing {
+      background-color: rgba(255, 193, 7, 0.5) !important; backdrop-filter: blur(8px);
+      color: #000; border: 1px solid rgba(255, 193, 7, 0.8);
+    }
+    
+    .badge-minyan { background: none !important; color: #000 !important; padding: 0 !important; font-weight: bold; font-size: 1em; }
+    .selected-preview-card {
+      background-color: rgba(255, 255, 255, 0.8) !important; backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 0, 0, 0.2); padding: 16px; border-radius: 10px; color: #000; line-height: 1.6;
+    }
+
+    .status-alert {
+      padding: 12px; border-radius: 10px; margin-bottom: 16px;
+      font-size: 0.95em; text-align: center; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .status-alert.error { background-color: rgba(220, 53, 69, 0.95); color: #fff; border: 1px solid rgba(255,100,100,0.4); }
+    .status-alert.success { background-color: rgba(40, 167, 69, 0.95); color: #fff; border: 1px solid rgba(100,255,150,0.4); }
+
+    .top-bar span { font-weight: 600; color: #000; }
+    .profile-btn {
+      background-color: #1d4ed8; color: white; border: none; padding: 8px 16px;
+      border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.9em; width: auto; margin-top: 0;
+    }
+    .profile-btn:hover { background-color: #1e40af; }
+    .hidden { display: none !important; }
+
+    .mode-selector {
+      display: flex; gap: 10px; margin-bottom: 15px;
+    }
+    .mode-selector label {
+      flex: 1; text-align: center; background: rgba(255,255,255,0.7); padding: 10px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.2); cursor: pointer; font-weight: bold;
+    }
+    .mode-selector input { width: auto; display: inline-block; margin-right: 5px; }
+
+    .office-row {
+      display: flex; gap: 10px; align-items: center; margin-top: 8px; background: rgba(255,255,255,0.5); padding: 8px; border-radius: 8px;
+    }
+    .office-row label {
+      display: flex; align-items: center; gap: 6px; margin-top: 0; font-weight: 600; cursor: pointer; flex: 1;
+    }
+    .office-row input[type="checkbox"] {
+      width: auto; margin-top: 0;
+    }
+    .office-row input[type="time"] {
+      width: 120px; margin-top: 0; padding: 6px;
+    }
+    .badge-office {
+      display: inline-block; background: #2563eb; color: #fff; border-radius: 4px; padding: 2px 6px; font-size: 0.78em; margin: 1px;
+    }
+    .badge-presence {
+      display: inline-block; background: #6c757d; color: #fff; border-radius: 4px; padding: 2px 6px; font-size: 0.78em;
+    }
+    .badge-host {
+      display: inline-block; background: #198754; color: #fff; border-radius: 4px; padding: 2px 6px; font-size: 0.78em; margin-top: 3px;
+    }
+    .badge-fete {
+      display: inline-block; background: #6f42c1; color: #fff; border-radius: 4px; padding: 2px 6px; font-size: 0.78em; margin-top: 3px;
+    }
+    .badge-dist {
+      display: inline-block; background: rgba(0,0,0,0.08); color: #222; border-radius: 4px; padding: 1px 5px; font-size: 0.78em; margin-top: 2px;
+    }
+    .zone-actions {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;
+    }
+    .btn-share {
+      background-color: #25d366; color: white; border: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.85em; width: auto; display: inline-flex; align-items: center; gap: 6px; margin-top: 0;
+    }
+    .btn-share:hover { background-color: #1eb853; }
+    .btn-alert-sub {
+      background-color: #f59e0b; color: #000; border: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.85em; width: auto; display: inline-flex; align-items: center; gap: 6px; margin-top: 0;
+    }
+    .btn-alert-sub.subscribed {
+      background-color: #10b981; color: #fff;
+    }
+    .btn-locate {
+      background-color: #0d6efd; color: white; padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 0.9em;
+    }
+
+    .filter-bar {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .filter-bar label {
+      margin-top: 0;
+      font-size: 0.82em;
+    }
+    .filter-bar select {
+      padding: 8px 10px;
+      font-size: 0.86em;
+    }
+
+    /* Styles Chat / Messages de zone */
+    .chat-box {
+      max-height: 250px;
+      overflow-y: auto;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(0,0,0,0.2);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .chat-msg {
+      background: rgba(255,255,255,0.9);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border-left: 3px solid #2563eb;
+      font-size: 0.9em;
+    }
+    .chat-msg-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8em;
+      color: #555;
+      margin-bottom: 4px;
+    }
+    .chat-input-group {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input-group input {
+      margin-top: 0;
+      flex: 1;
+    }
+    .chat-input-group button {
+      margin-top: 0;
+      width: auto;
+      padding: 0 18px;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <main>
+    <header style="background: #2563eb; color: white; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="header-qr-container" title="Scannez pour ouvrir le site">
+              <canvas id="qrcodeCanvas"></canvas>
+            </div>
+            <h1 style="margin: 0; font-size: 1.15rem; color: white;" data-i18n="nav_title">Minyan en vacances</h1>
+        </div>
+        <nav>
+            <button onclick="toggleAboutSection()" style="margin: 0; padding: 0.4rem 0.8rem; font-size: 0.85rem; background: rgba(255, 255, 255, 0.25); border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 6px; color: white; cursor: pointer; width: auto;" data-i18n="btn_toggle_about">
+              ℹ️ À propos
+            </button>
+        </nav>
+    </header>
+
+    <section id="about" class="card" style="background: rgba(255, 255, 255, 0.9); text-align: center; margin-bottom: 20px;">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <h2 style="color: #1e293b; margin-top: 0;" data-i18n="about_heading">Qu'est-ce que Minyan en vacances ?</h2>
+            <p style="color: #475569; line-height: 1.6; font-size: 1rem; margin-bottom: 0;" data-i18n="about_text">
+                Notre plateforme permet aux voyageurs et aux vacanciers de trouver facilement un minyan et de se connecter avec d'autres personnes partout où ils se trouvent en vacances.
+            </p>
+        </div>
+    </section>
+
+    <div class="lang-bar">
+      <button type="button" onclick="switchLanguage('fr')">FR</button>
+      <button type="button" onclick="switchLanguage('en')">EN</button>
+      <button type="button" onclick="switchLanguage('he')">עב</button>
+    </div>
+
+    <div class="logo-container">
+      <img src="img.png.png" alt="Logo Minyan en vacances">
+    </div>
+
+    <div id="statusAlert" class="status-alert hidden"></div>
+
+    <div id="userStateBar" class="top-bar">
+      <div id="userInfoGuest">
+        <span data-i18n="guest_mode">👁️ Mode Consultation Sécurisé</span>
+      </div>
+      <div id="userInfoAuth" class="hidden">
+        <span><span data-i18n="connected_as">Connecté</span> : <strong id="userEmailDisplay"></strong></span>
+      </div>
+      <div>
+        <button id="btnShowAuthModal" class="profile-btn" onclick="scrollToAuth()" data-i18n="btn_login_signup">🔑 Connexion / Inscription</button>
+        <button id="btnToggleProfile" class="profile-btn hidden" data-i18n="btn_profile">⚙️ Mon Profil</button>
+      </div>
+    </div>
+
+    <div id="profileCard" class="card hidden" style="border-left: 4px solid #1d4ed8;">
+      <h3 data-i18n="profile_title">⚙️ Mon Profil</h3>
+      <p style="font-size: 0.9em;" data-i18n="profile_desc">Modifiez vos informations de connexion ou déconnectez-vous.</p>
+      
+      <label for="new_email" data-i18n="lbl_new_email">Modifier mon adresse e-mail :</label>
+      <input type="email" id="new_email" data-i18n-placeholder="ph_new_email" placeholder="Nouvelle adresse e-mail">
+      <button id="btnUpdateEmail" class="btn-warning" type="button" data-i18n="btn_update_email">Mettre à jour mon e-mail</button>
+
+      <label for="new_password" style="margin-top: 18px;" data-i18n="lbl_new_pass">Nouveau mot de passe :</label>
+      <div class="password-wrapper">
+        <input type="password" id="new_password" data-i18n-placeholder="ph_new_pass_secure" placeholder="Nouveau mot de passe sécurisé (6 caractères min.)">
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('new_password', this)" aria-label="Afficher ou masquer le mot de passe">👁️</button>
+      </div>
+      <button id="btnUpdatePassword" class="btn-warning" type="button" data-i18n="btn_update_pass">Mettre à jour mon mot de passe</button>
+      
+      <hr style="margin: 20px 0; border:0; border-top:1px solid rgba(0,0,0,0.2);">
+      <button id="btnLogout" class="btn-danger" style="width:100%; padding: 11px;" data-i18n="btn_logout">Se déconnecter</button>
+    </div>
+
+    <div class="card" style="border-top: 4px solid #1d4ed8;">
+      <h2 data-i18n="search_title">🔍 Recherche d'Emplacements</h2>
+      <div class="autocomplete-wrapper">
+        <label for="recherche_adresse" data-i18n="lbl_search_city">Entrez une ville pour cibler :</label>
+        <input type="text" id="recherche_adresse" data-i18n-placeholder="ph_search_city" placeholder="Ex: Chamonix, Paris, Nice..." autocomplete="off">
+        <div id="suggestions_recherche" class="suggestions-list" style="display: none;"></div>
+      </div>
+      
+      <button type="button" class="btn-locate" onclick="geolocaliserUtilisateur()" data-i18n="btn_locate">📍 Utiliser ma position actuelle</button>
+
+      <div class="row">
+        <div class="col">
+          <label for="rayon_select" data-i18n="lbl_radius">Rayon autour de la ville :</label>
+          <select id="rayon_select">
+            <option value="5" selected data-i18n="opt_radius_5">5 km autour</option>
+            <option value="10" data-i18n="opt_radius_10">10 km autour</option>
+            <option value="20" data-i18n="opt_radius_20">20 km autour</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btnRechercher" type="button" style="background-color: #1d4ed8; margin-top: 18px;" data-i18n="btn_search">Chercher</button>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="map_title">Carte des Emplacements 🗺️</h2>
+      <p style="font-size: 0.85em; opacity: 0.9; margin-top: -4px;" data-i18n="map_subtitle">Cliquez sur un marqueur pour afficher ses détails.</p>
+      <div id="map"></div>
+    </div>
+
+    <div id="resultatsBasContainer" class="hidden">
+      <div class="card" style="border-top: 4px solid #117a8b;">
+        <h2 data-i18n="details_title">📌 Détails de l'emplacement sélectionné</h2>
+        <div id="detailSelectionContainer">
+          <p style="font-style: italic; margin:0; opacity: 0.8;" data-i18n="details_placeholder">Cliquez sur un emplacement dans la liste ou sur un marqueur de la carte pour afficher ses informations ici.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="minyan_state_title">📊 État du Minyan pour cette zone</h2>
+        <div id="totauxContainer"></div>
+        <div class="zone-actions">
+          <button id="btnShareZone" class="btn-share" onclick="partagerZoneActuelle()" data-i18n="btn_share_wa">📲 Partager sur WhatsApp</button>
+          <button id="btnAlertZone" class="btn-alert-sub" onclick="basculerAlerteZone()" data-i18n="btn_alert_sub">🔔 Recevoir les alertes pour cette zone</button>
+        </div>
+      </div>
+
+      <!-- Chat / Messages communautaires pour la zone -->
+      <div class="card" style="border-top: 4px solid #6f42c1;">
+        <h2 data-i18n="chat_title">💬 Messages & Organisation de la zone</h2>
+        <p style="font-size:0.82em; opacity:0.85; margin-top:-6px;" data-i18n="chat_security_note">🔒 Les adresses, codes postaux, numéros de téléphone et liens sont automatiquement bloqués.</p>
+        <div id="chatContainer" class="chat-box">
+          <p style="font-style:italic; opacity:0.7;">Aucun message pour cette zone pour le moment.</p>
+        </div>
+        <div id="chatFormAuth" class="hidden">
+          <div class="chat-input-group">
+            <input type="text" id="chatInput" data-i18n-placeholder="ph_chat_input" placeholder="Écrire une info (ex: RDV à 8h15 près de la gare...)" maxlength="250">
+            <button type="button" onclick="envoyerMessageZone()" data-i18n="btn_send_chat">Envoyer</button>
+          </div>
+        </div>
+        <div id="chatFormGuest">
+          <p style="font-size:0.85em; opacity:0.8; margin:0;" data-i18n="chat_login_prompt">🔒 Connectez-vous pour participer à la discussion de cette zone.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="list_title">Liste des foyers & participants trouvés</h2>
+        
+        <!-- Filtres et Tri de la liste -->
+        <div class="filter-bar">
+          <div class="row">
+            <div class="col">
+              <label for="filter_periode" data-i18n="lbl_filter_period">Période :</label>
+              <select id="filter_periode" onchange="resultatsBasControllerAffichage()">
+                <option value="all" data-i18n="opt_all_periods">Toutes périodes</option>
+                <option value="semaine" data-i18n="opt_period_week">🗓️ Semaine & Chabbath</option>
+                <option value="chabbath" data-i18n="opt_period_shabbat">🕯️ Chabbath uniquement</option>
+                <option value="fetes" data-i18n="opt_period_holidays">🍷 Fêtes (Yom Tov)</option>
+              </select>
+            </div>
+            <div class="col">
+              <label for="filter_accueil" data-i18n="lbl_filter_host">Accueil :</label>
+              <select id="filter_accueil" onchange="resultatsBasControllerAffichage()">
+                <option value="all" data-i18n="opt_all">Tous</option>
+                <option value="accueil_only" data-i18n="opt_host_only">🏠 Peut accueillir (10+ ou 20+)</option>
+              </select>
+            </div>
+            <div class="col">
+              <label for="filter_type" data-i18n="lbl_filter_type">Type de fiche :</label>
+              <select id="filter_type" onchange="resultatsBasControllerAffichage()">
+                <option value="all" data-i18n="opt_all">Tous</option>
+                <option value="minyan" data-i18n="opt_type_minyan">🕌 Avec horaires de Minyan</option>
+                <option value="presence" data-i18n="opt_type_presence">📍 Simple présence</option>
+              </select>
+            </div>
+            <div class="col">
+              <label for="sort_by" data-i18n="lbl_sort_by">Trier par :</label>
+              <select id="sort_by" onchange="resultatsBasControllerAffichage()">
+                <option value="distance" data-i18n="opt_sort_dist">📍 Proximité (km)</option>
+                <option value="date" data-i18n="opt_sort_date">📅 Date d'arrivée</option>
+                <option value="hommes" data-i18n="opt_sort_men">👥 +13 ans (décroissant)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn-reset-filters" onclick="reinitialiserFiltres()" data-i18n="btn_reset_filters">🔄 Réinitialiser les filtres</button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_name">Nom</th>
+                <th data-i18n="th_phone">Téléphone</th>
+                <th data-i18n="th_men">+13 ans</th>
+                <th data-i18n="th_offices">Infos & Horaires</th>
+                <th data-i18n="th_city">Ville / Secteur</th>
+                <th data-i18n="th_dates">Dates</th>
+                <th data-i18n="th_action">Action</th>
+              </tr>
+            </thead>
+            <tbody id="listeInscrits"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="publishContainer" class="card hidden" style="border-top: 4px solid #218838;">
+      <h2 id="publishHeading" data-i18n="publish_title">Publier ou Modifier mon Emplacement</h2>
+      <p data-i18n="publish_desc">Inscrivez votre emplacement et vos participants :</p>
+      
+      <form id="minyanForm">
+        <input type="hidden" id="editing_sejour_id" value="">
+
+        <label for="nom" data-i18n="lbl_name">Nom :</label>
+        <input type="text" id="nom" data-i18n-placeholder="ph_name_optional" placeholder="Ex: Cohen (optionnel)">
+
+        <label for="telephone" data-i18n="lbl_phone">Numéro de téléphone :</label>
+        <div class="phone-group">
+          <select id="country_code">
+            <option value="+33" selected>🇫🇷 +33</option>
+            <option value="+972">🇮🇱 +972</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+1">🇨🇦 +1</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+32">🇧🇪 +32</option>
+            <option value="+41">🇨🇭 +41</option>
+            <option value="+39">🇮🇹 +39</option>
+            <option value="+34">🇪🇸 +34</option>
+            <option value="+49">🇩🇪 +49</option>
+            <option value="+31">🇳🇱 +31</option>
+            <option value="+352">🇱🇺 +352</option>
+            <option value="+351">🇵🇹 +351</option>
+            <option value="+43">🇦🇹 +43</option>
+            <option value="+30">🇬🇷 +30</option>
+            <option value="+353">🇮🇪 +353</option>
+            <option value="+48">🇵🇱 +48</option>
+            <option value="+420">🇨🇿 +420</option>
+            <option value="+36">🇭🇺 +36</option>
+            <option value="+40">🇷🇴 +40</option>
+            <option value="+380">🇺🇦 +380</option>
+            <option value="+212">🇲🇦 +212</option>
+            <option value="+216">🇹🇳 +216</option>
+            <option value="+213">🇩🇿 +213</option>
+            <option value="+55">🇧🇷 +55</option>
+            <option value="+54">🇦🇷 +54</option>
+            <option value="+52">🇲🇽 +52</option>
+            <option value="+506">🇨🇷 +506</option>
+            <option value="+507">🇵🇦 +507</option>
+            <option value="+27">🇿🇦 +27</option>
+            <option value="+61">🇦🇺 +61</option>
+            <option value="+971">🇦🇪 +971</option>
+          </select>
+          <input type="tel" id="telephone" data-i18n-placeholder="ph_phone" placeholder="600000000" required>
+        </div>
+
+        <div class="checkbox-container">
+          <label class="checkbox-label">
+            <input type="checkbox" id="autoriser_tel" required>
+            <span data-i18n="chk_phone_auth">J'accepte d'afficher mon numéro de téléphone aux membres connectés *</span>
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="nb_hommes" data-i18n="lbl_men_count">Hommes / garçons (+13 ans) :</label>
+            <input type="number" id="nb_hommes" min="1" max="100" value="1" required>
+          </div>
+          <div class="col">
+            <label for="periode_type" data-i18n="lbl_period_type">Période concernée :</label>
+            <select id="periode_type">
+              <option value="semaine" data-i18n="opt_period_week">🗓️ Toute la semaine & Chabbath</option>
+              <option value="chabbath" data-i18n="opt_period_shabbat">🕯️ Chabbath uniquement</option>
+              <option value="fetes" data-i18n="opt_period_holidays">🍷 Fêtes (Yom Tov)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="capacite_accueil" data-i18n="lbl_host_cap">Capacité d'accueil :</label>
+            <select id="capacite_accueil">
+              <option value="deplacement" data-i18n="opt_cap_move">🚶 Peut se déplacer (Pas d'accueil)</option>
+              <option value="accueil_10" data-i18n="opt_cap_10">🏠 Peut accueillir chez soi (10+ pers.)</option>
+              <option value="accueil_20" data-i18n="opt_cap_20">🏛️ Grande salle / Accueil (20+ pers.)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Choix du mode : Sans horaire ou Avec horaire -->
+        <label style="margin-top: 18px;" data-i18n="lbl_mode_type">Type de déclaration :</label>
+        <div class="mode-selector">
+          <label>
+            <input type="radio" name="type_declaration" value="presence" checked onclick="toggleModeDeclaration('presence')"> 
+            <span data-i18n="mode_presence">📍 Simple présence (Sans horaire)</span>
+          </label>
+          <label>
+            <input type="radio" name="type_declaration" value="minyan" onclick="toggleModeDeclaration('minyan')"> 
+            <span data-i18n="mode_minyan">🕌 Organisation de Minyan (Avec horaires)</span>
+          </label>
+        </div>
+
+        <!-- Section Horaires (Masquée par défaut) -->
+        <div id="sectionHoraires" class="hidden" style="background: rgba(0,86,179,0.05); padding: 12px; border-radius: 10px; margin-top: 10px;">
+          <label data-i18n="lbl_offices">Horaires des offices :</label>
+          <div class="office-row">
+            <label><input type="checkbox" id="chk_chaharit" checked> 🌅 Chaharit</label>
+            <input type="time" id="time_chaharit" value="08:00">
+          </div>
+          <div class="office-row">
+            <label><input type="checkbox" id="chk_minha" checked> ☀️ Minha</label>
+            <input type="time" id="time_minha" value="19:00">
+          </div>
+          <div class="office-row">
+            <label><input type="checkbox" id="chk_arvit" checked> 🌙 Arvit</label>
+            <input type="time" id="time_arvit" value="21:30">
+          </div>
+        </div>
+
+        <label for="adresse_input" data-i18n="lbl_address">Adresse ou Ville (France) :</label>
+        <div class="autocomplete-wrapper">
+          <input type="text" id="adresse_input" data-i18n-placeholder="ph_address" placeholder="Ex: Chamonix-Mont-Blanc, Nice..." autocomplete="off" required>
+          <div id="suggestions" class="suggestions-list" style="display: none;"></div>
+        </div>
+
+        <div class="privacy-notice" data-i18n="privacy_notice">
+          🔒 <strong>Protection automatique :</strong> Seule votre <strong>Ville (Code Postal)</strong> sera affichée publiquement.
+        </div>
+
+        <div style="margin-top: 15px; background: rgba(0, 86, 179, 0.1); padding: 10px; border-radius: 8px;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 0;">
+            <input type="checkbox" id="utiliser_hebraique" onchange="toggleCalendrierHebraique()" style="width: auto; margin:0;">
+            <span data-i18n="chk_use_hebrew_cal">📅 Saisir les dates en calendrier hébraïque</span>
+          </label>
+        </div>
+
+        <div id="sectionGregorien" class="row">
+          <div class="col">
+            <label for="date_debut" data-i18n="lbl_start_date">Date d'arrivée :</label>
+            <input type="date" id="date_debut">
+          </div>
+          <div class="col">
+            <label for="date_fin" data-i18n="lbl_end_date">Date de départ :</label>
+            <input type="date" id="date_fin">
+          </div>
+        </div>
+
+        <div id="sectionHebraique" class="hidden">
+          <div class="row">
+            <div class="col">
+              <label data-i18n="lbl_arr_day">Jour d'arrivée :</label>
+              <select id="heb_jour_debut"></select>
+            </div>
+            <div class="col">
+              <label data-i18n="lbl_arr_month">Mois d'arrivée :</label>
+              <select id="heb_mois_debut"></select>
+            </div>
+            <div class="col">
+              <label data-i18n="lbl_year">Année :</label>
+              <select id="heb_annee_debut"></select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top: 10px;">
+            <div class="col">
+              <label data-i18n="lbl_dep_day">Jour de départ :</label>
+              <select id="heb_jour_fin"></select>
+            </div>
+            <div class="col">
+              <label data-i18n="lbl_dep_month">Mois de départ :</label>
+              <select id="heb_mois_fin"></select>
+            </div>
+            <div class="col">
+              <label data-i18n="lbl_year">Année :</label>
+              <select id="heb_annee_fin"></select>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmitStay" style="background-color: #218838; margin-top: 20px;" data-i18n="btn_submit_stay">Valider et enregistrer mon emplacement</button>
+        <button type="button" id="btnCancelEdit" class="btn-secondary hidden" onclick="annulerEditionSejour()" data-i18n="btn_cancel_edit">Annuler la modification</button>
+      </form>
+    </div>
+
+    <div id="authCard" class="card">
+      <h2 data-i18n="auth_title">🔐 Espace Compte Membre</h2>
+      <p data-i18n="auth_desc1">Connectez-vous pour voir les numéros de téléphone et publier votre emplacement.</p>
+      
+      <div class="row">
+        <div class="col">
+          <label for="auth_email" data-i18n="lbl_email">Adresse Email :</label>
+          <input type="email" id="auth_email" data-i18n-placeholder="ph_email" placeholder="votre.email@exemple.fr">
+        </div>
+      </div>
+
+      <div id="loginSection">
+        <div class="row">
+          <div class="col">
+            <label for="auth_password" data-i18n="lbl_password">Mot de passe :</label>
+            <div class="password-wrapper">
+              <input type="password" id="auth_password" data-i18n-placeholder="ph_password" placeholder="••••••••">
+              <button type="button" class="toggle-password" onclick="togglePasswordVisibility('auth_password', this)" aria-label="Afficher ou masquer le mot de passe">👁️</button>
+            </div>
+          </div>
+        </div>
+        <button id="btnLogin" type="button" data-i18n="btn_login">Se connecter</button>
+        
+        <p style="text-align:center; margin-top:15px;">
+          <a href="#" id="forgotPasswordLink" style="color: #0056b3; cursor: pointer; font-weight: 600;" data-i18n="link_forgot">Mot de passe oublié ?</a>
+        </p>
+
+        <button id="btnShowSignup" type="button" class="btn-secondary" style="background-color: #218838;" data-i18n="btn_show_signup">Créer un nouveau compte</button>
+      </div>
+
+      <div id="signupSection" class="hidden" style="margin-top: 20px; border-top: 2px dashed rgba(0,0,0,0.3); padding-top: 20px;">
+        <h3 style="color: #155724; font-size: 1.1em;" data-i18n="signup_header">📝 Inscription d'un nouveau compte</h3>
+        <div class="row">
+          <div class="col">
+            <label for="signup_password" data-i18n="lbl_choose_pass">Choisissez un mot de passe :</label>
+            <div class="password-wrapper">
+              <input type="password" id="signup_password" data-i18n-placeholder="ph_min_pass" placeholder="Minimum 6 caractères">
+              <button type="button" class="toggle-password" onclick="togglePasswordVisibility('signup_password', this)" aria-label="Afficher ou masquer le mot de passe">👁️</button>
+            </div>
+          </div>
+        </div>
+        <button id="btnSignup" type="button" style="background-color: #218838;" data-i18n="btn_validate_signup">Valider la création du compte</button>
+        <button id="btnCancelSignup" type="button" class="btn-secondary" data-i18n="btn_cancel">Annuler</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker enregistré !', reg))
+          .catch(err => console.log('Erreur Service Worker :', err));
+      });
+    }
+
+    const translations = {
+      fr: {
+        meta_title: "Minyan en vacances - Trouver un minyan en vacances en France",
+        nav_title: "Minyan en vacances",
+        btn_toggle_about: "ℹ️ À propos",
+        about_heading: "Qu'est-ce que Minyan en vacances ?",
+        about_text: "Notre plateforme permet aux voyageurs et aux vacanciers de trouver facilement un minyan et de se connecter avec d'autres personnes partout où ils se trouvent en vacances.",
+        auth_title: "🔐 Espace Compte Membre",
+        auth_desc1: "Connectez-vous pour voir les numéros de téléphone et publier votre emplacement.",
+        guest_mode: "👁️ Mode Consultation Sécurisé",
+        btn_login_signup: "🔑 Connexion / Inscription",
+        lbl_email: "Adresse Email :",
+        ph_email: "votre.email@exemple.fr",
+        lbl_password: "Mot de passe :",
+        ph_password: "••••••••",
+        btn_login: "Se connecter",
+        link_forgot: "Mot de passe oublié ?",
+        btn_show_signup: "Créer un nouveau compte",
+        signup_header: "📝 Inscription d'un nouveau compte",
+        lbl_choose_pass: "Choisissez un mot de passe :",
+        ph_min_pass: "Minimum 6 caractères",
+        btn_validate_signup: "Valider la création du compte",
+        btn_cancel: "Annuler",
+        btn_cancel_edit: "Annuler la modification",
+        connected_as: "Connecté",
+        btn_profile: "⚙️ Mon Profil",
+        profile_title: "⚙️ Mon Profil",
+        profile_desc: "Modifiez vos informations de connexion ou déconnectez-vous.",
+        lbl_new_email: "Modifier mon adresse e-mail :",
+        ph_new_email: "Nouvelle adresse e-mail",
+        btn_update_email: "Mettre à jour mon e-mail",
+        lbl_new_pass: "Nouveau mot de passe :",
+        ph_new_pass_secure: "Nouveau mot de passe sécurisé (6 caractères min.)",
+        btn_update_pass: "Mettre à jour mon mot de passe",
+        btn_logout: "Se déconnecter",
+        publish_title: "Publier ou Modifier mon Emplacement",
+        publish_desc: "Inscrivez votre emplacement et vos participants :",
+        lbl_name: "Nom :",
+        ph_name_optional: "Ex: Cohen (optionnel)",
+        lbl_phone: "Numéro de téléphone :",
+        ph_phone: "600000000",
+        chk_phone_auth: "J'accepte d'afficher mon numéro de téléphone aux membres connectés *",
+        lbl_men_count: "Hommes / garçons (+13 ans) :",
+        lbl_period_type: "Période concernée :",
+        lbl_host_cap: "Capacité d'accueil :",
+        opt_cap_move: "🚶 Peut se déplacer (Pas d'accueil)",
+        opt_cap_10: "🏠 Peut accueillir chez soi (10+ pers.)",
+        opt_cap_20: "🏛️ Grande salle / Accueil (20+ pers.)",
+        lbl_mode_type: "Type de déclaration :",
+        mode_presence: "📍 Simple présence (Sans horaire)",
+        mode_minyan: "🕌 Organisation de Minyan (Avec horaires)",
+        lbl_offices: "Horaires des offices :",
+        lbl_address: "Adresse ou Ville (France) :",
+        ph_address: "Ex: Chamonix-Mont-Blanc, Nice...",
+        privacy_notice: "🔒 <strong>Protection automatique :</strong> Seule votre <strong>Ville (Code Postal)</strong> sera affichée publiquement.",
+        chk_use_hebrew_cal: "📅 Saisir les dates en calendrier hébraïque",
+        lbl_start_date: "Date d'arrivée :",
+        lbl_end_date: "Date de départ :",
+        lbl_arr_day: "Jour d'arrivée :",
+        lbl_arr_month: "Mois d'arrivée :",
+        lbl_dep_day: "Jour de départ :",
+        lbl_dep_month: "Mois de départ :",
+        lbl_year: "Année :",
+        btn_submit_stay: "Valider et enregistrer mon emplacement",
+        btn_save_changes: "Enregistrer les modifications",
+        search_title: "🔍 Recherche d'Emplacements",
+        lbl_search_city: "Entrez une ville pour cibler :",
+        ph_search_city: "Ex: Chamonix, Paris, Nice...",
+        btn_locate: "📍 Utiliser ma position actuelle",
+        lbl_radius: "Rayon autour de la ville :",
+        opt_radius_5: "5 km autour",
+        opt_radius_10: "10 km autour",
+        opt_radius_20: "20 km autour",
+        btn_search: "Chercher",
+        map_title: "Carte des Emplacements 🗺️",
+        map_subtitle: "Cliquez sur un marqueur pour afficher ses détails.",
+        details_title: "📌 Détails de l'emplacement sélectionné",
+        details_placeholder: "Cliquez sur un emplacement dans la liste ou sur un marqueur de la carte pour afficher ses informations ici.",
+        minyan_state_title: "📊 État du Minyan pour cette zone",
+        btn_share_wa: "📲 Partager sur WhatsApp",
+        btn_alert_sub: "🔔 Recevoir les alertes pour cette zone",
+        btn_alert_subbed: "✅ Abonné aux alertes",
+        chat_title: "💬 Messages & Organisation de la zone",
+        chat_security_note: "🔒 Les adresses, codes postaux, numéros de téléphone et liens sont automatiquement bloqués.",
+        ph_chat_input: "Écrire une info (ex: RDV à 8h15 près de la gare...)",
+        btn_send_chat: "Envoyer",
+        chat_login_prompt: "🔒 Connectez-vous pour participer à la discussion de cette zone.",
+        list_title: "Liste des foyers & participants trouvés",
+        lbl_filter_period: "Période :",
+        opt_all_periods: "Toutes périodes",
+        opt_period_week: "🗓️ Semaine & Chabbath",
+        opt_period_shabbat: "🕯️ Chabbath uniquement",
+        opt_period_holidays: "🍷 Fêtes (Yom Tov)",
+        lbl_filter_host: "Accueil :",
+        opt_all: "Tous",
+        opt_host_only: "🏠 Peut accueillir (10+ ou 20+)",
+        lbl_filter_type: "Type de fiche :",
+        opt_type_minyan: "🕌 Avec horaires de Minyan",
+        opt_type_presence: "📍 Simple présence",
+        lbl_sort_by: "Trier par :",
+        opt_sort_dist: "📍 Proximité (km)",
+        opt_sort_date: "📅 Date d'arrivée",
+        opt_sort_men: "👥 +13 ans (décroissant)",
+        btn_reset_filters: "🔄 Réinitialiser les filtres",
+        th_name: "Nom",
+        th_phone: "Téléphone",
+        th_men: "+13 ans",
+        th_offices: "Infos & Horaires",
+        th_city: "Ville / Secteur",
+        th_dates: "Dates",
+        th_action: "Action",
+        msg_reset_email_sent: "E-mail de réinitialisation de mot de passe envoyé !",
+        msg_enter_email_reset: "Veuillez entrer votre adresse e-mail ci-dessus pour réinitialiser le mot de passe.",
+        msg_fill_login: "Veuillez remplir l'email et le mot de passe",
+        msg_login_success: "Connexion réussie !",
+        msg_signup_success: "Nouveau compte créé avec succès !",
+        msg_email_updated: "Adresse e-mail mise à jour avec succès !",
+        msg_valid_email: "Veuillez entrer une adresse e-mail valide.",
+        msg_pass_length: "Le nouveau mot de passe doit faire au moins 6 caractères.",
+        msg_pass_updated: "Mot de passe mis à jour avec succès !",
+        msg_accept_phone: "Vous devez accepter l'affichage du numéro pour valider l'enregistrement.",
+        msg_choose_address: "Veuillez choisir une adresse dans la liste déroulante.",
+        msg_dates_past: "Les dates ne peuvent pas être antérieures à aujourd'hui.",
+        msg_dates_order: "La date de départ ne peut pas être antérieure à la date d'arrivée.",
+        msg_stay_saved: "Emplacement enregistré avec succès !",
+        msg_stay_updated: "Emplacement modifié avec succès !",
+        msg_enter_city_search: "Veuillez entrer ou sélectionner une ville.",
+        msg_choose_city_list: "Veuillez choisir une ville dans la liste déroulante des suggestions.",
+        msg_confirm_delete: "Voulez-vous vraiment supprimer cet emplacement ?",
+        msg_stay_deleted: "Emplacement supprimé.",
+        msg_no_stay_zone: "Aucun emplacement trouvé avec ces critères dans cette zone.",
+        msg_no_stay_recorded: "Aucun emplacement enregistré.",
+        msg_copied_info: "Résumé copié dans le presse-papiers !",
+        point_clicked: "Point cliqué",
+        btn_delete_table: "Supprimer",
+        btn_edit_table: "Modifier",
+        btn_copy_table: "Copier",
+        hebrew_months: ["Tichri", "Heshvan", "Kislev", "Tevet", "Chevat", "Adar", "Nissan", "Iyar", "Sivan", "Tamouz", "Av", "Eloul"],
+        hebrew_years: { "5786": "5786 (2025-2026)", "5787": "5787 (2026-2027)", "5788": "5788 (2027-2028)" }
+      },
+      en: {
+        meta_title: "Minyan on vacation - Find a minyan on vacation in France",
+        nav_title: "Minyan on vacation",
+        btn_toggle_about: "ℹ️ About",
+        about_heading: "What is Minyan on vacation?",
+        about_text: "Our platform allows travelers and vacationers to easily find a minyan and connect with other people wherever they are on vacation.",
+        auth_title: "🔐 Member Space",
+        auth_desc1: "Log in to see phone numbers and publish your location listing.",
+        guest_mode: "👁️ Secure Public Mode",
+        btn_login_signup: "🔑 Login / Signup",
+        lbl_email: "Email Address:",
+        ph_email: "your.email@example.com",
+        lbl_password: "Password:",
+        ph_password: "••••••••",
+        btn_login: "Log in",
+        link_forgot: "Forgot password?",
+        btn_show_signup: "Create a new account",
+        signup_header: "📝 New Account Registration",
+        lbl_choose_pass: "Choose a password:",
+        ph_min_pass: "Minimum 6 characters",
+        btn_validate_signup: "Confirm account creation",
+        btn_cancel: "Cancel",
+        btn_cancel_edit: "Cancel editing",
+        connected_as: "Connected as",
+        btn_profile: "⚙️ My Profile",
+        profile_title: "⚙️ My Profile",
+        profile_desc: "Update your login info or log out.",
+        lbl_new_email: "Change my email address:",
+        ph_new_email: "New email address",
+        btn_update_email: "Update my email",
+        lbl_new_pass: "New password:",
+        ph_new_pass_secure: "New secure password (6 chars min.)",
+        btn_update_pass: "Update my password",
+        btn_logout: "Log out",
+        publish_title: "Publish or Modify my Location",
+        publish_desc: "Register your location and participants:",
+        lbl_name: "Name:",
+        ph_name_optional: "Ex: Smith (optional)",
+        lbl_phone: "Phone number:",
+        ph_phone: "600000000",
+        chk_phone_auth: "I agree to display my phone number to logged-in members *",
+        lbl_men_count: "Men / boys (13+ years):",
+        lbl_period_type: "Period:",
+        lbl_host_cap: "Hosting capacity:",
+        opt_cap_move: "🚶 Can travel (No hosting)",
+        opt_cap_10: "🏠 Can host at home (10+ people)",
+        opt_cap_20: "🏛️ Large room / Hosting (20+ people)",
+        lbl_mode_type: "Declaration type:",
+        mode_presence: "📍 Presence only (No schedule)",
+        mode_minyan: "🕌 Minyan Organization (With schedules)",
+        lbl_offices: "Services times:",
+        lbl_address: "Address or City (France):",
+        ph_address: "Ex: Chamonix, Nice...",
+        privacy_notice: "🔒 <strong>Automatic protection:</strong> Only your <strong>City (Postal Code)</strong> will be displayed publicly.",
+        chk_use_hebrew_cal: "📅 Enter dates using the Hebrew calendar",
+        lbl_start_date: "Arrival date:",
+        lbl_end_date: "Departure date:",
+        lbl_arr_day: "Arrival day:",
+        lbl_arr_month: "Arrival month:",
+        lbl_dep_day: "Departure day:",
+        lbl_dep_month: "Departure month:",
+        lbl_year: "Year:",
+        btn_submit_stay: "Validate and save my location",
+        btn_save_changes: "Save changes",
+        search_title: "🔍 Search Locations",
+        lbl_search_city: "Enter a city to target:",
+        ph_search_city: "Ex: Paris, Nice...",
+        btn_locate: "📍 Use my current location",
+        lbl_radius: "Radius around city:",
+        opt_radius_5: "5 km around",
+        opt_radius_10: "10 km around",
+        opt_radius_20: "20 km around",
+        btn_search: "Search",
+        map_title: "Locations Map 🗺️",
+        map_subtitle: "Click on a marker to show details.",
+        details_title: "📌 Selected Location Details",
+        details_placeholder: "Click on a location in the list or on a map marker to display its info here.",
+        minyan_state_title: "📊 Minyan Status for this Area",
+        btn_share_wa: "📲 Share on WhatsApp",
+        btn_alert_sub: "🔔 Receive alerts for this area",
+        btn_alert_subbed: "✅ Subscribed to alerts",
+        chat_title: "💬 Area Messages & Coordination",
+        chat_security_note: "🔒 Street addresses, postal codes, phone numbers, and links are automatically blocked.",
+        ph_chat_input: "Write an update (e.g., Meeting at 8:15 AM near the station...)",
+        btn_send_chat: "Send",
+        chat_login_prompt: "🔒 Log in to join the discussion for this area.",
+        list_title: "List of found households & participants",
+        lbl_filter_period: "Period:",
+        opt_all_periods: "All periods",
+        opt_period_week: "🗓️ Week & Shabbat",
+        opt_period_shabbat: "🕯️ Shabbat only",
+        opt_period_holidays: "🍷 Holidays (Yom Tov)",
+        lbl_filter_host: "Hosting:",
+        opt_all: "All",
+        opt_host_only: "🏠 Can host (10+ or 20+)",
+        lbl_filter_type: "Listing type:",
+        opt_type_minyan: "🕌 With Minyan schedule",
+        opt_type_presence: "📍 Presence only",
+        lbl_sort_by: "Sort by:",
+        opt_sort_dist: "📍 Distance (km)",
+        opt_sort_date: "📅 Arrival date",
+        opt_sort_men: "👥 13+ yrs (highest first)",
+        btn_reset_filters: "🔄 Reset filters",
+        th_name: "Name",
+        th_phone: "Phone",
+        th_men: "13+ yrs",
+        th_offices: "Info & Times",
+        th_city: "City / Area",
+        th_dates: "Dates",
+        th_action: "Action",
+        msg_reset_email_sent: "Password reset email sent!",
+        msg_enter_email_reset: "Please enter your email address above to reset your password.",
+        msg_fill_login: "Please fill in email and password",
+        msg_login_success: "Login successful!",
+        msg_signup_success: "New account created successfully!",
+        msg_email_updated: "Email address updated successfully!",
+        msg_valid_email: "Please enter a valid email address.",
+        msg_pass_length: "New password must be at least 6 characters long.",
+        msg_pass_updated: "Password updated successfully!",
+        msg_accept_phone: "You must accept displaying the phone number to validate registration.",
+        msg_choose_address: "Please choose an address from the dropdown list.",
+        msg_dates_past: "Dates cannot be earlier than today.",
+        msg_dates_order: "Departure date cannot be earlier than arrival date.",
+        msg_stay_saved: "Location successfully saved!",
+        msg_stay_updated: "Location successfully updated!",
+        msg_enter_city_search: "Please enter or select a city.",
+        msg_choose_city_list: "Please choose a city from the suggestion list.",
+        msg_confirm_delete: "Do you really want to delete this location?",
+        msg_stay_deleted: "Location deleted.",
+        msg_no_stay_zone: "No locations found matching these filters in this area.",
+        msg_no_stay_recorded: "No locations recorded.",
+        msg_copied_info: "Summary copied to clipboard!",
+        point_clicked: "Clicked point",
+        btn_delete_table: "Delete",
+        btn_edit_table: "Edit",
+        btn_copy_table: "Copy",
+        hebrew_months: ["Tishrei", "Cheschvan", "Kislev", "Tevet", "Shevat", "Adar", "Nisan", "Iyar", "Sivan", "Tammuz", "Av", "Elul"],
+        hebrew_years: { "5786": "5786 (2025-2026)", "5787": "5787 (2026-2027)", "5788": "5788 (2027-2028)" }
+      },
+      he: {
+        meta_title: "מיניין בחופשה - מציאת מיניין בחופשה בצרפת",
+        nav_title: "מיניין בחופשה",
+        btn_toggle_about: "ℹ️ אודות",
+        about_heading: "מה זה מיניין בחופשה?",
+        about_text: "הפלטפורמה שלנו מאפשרת למטיילים ולנופשים למצוא בקלות מיניין ולהתחבר לאנשים אחרים בכל מקום שבו הם נמצאים בחופשה.",
+        auth_title: "🔐 אזור אישי לחברים",
+        auth_desc1: "התחבר כדי לראות מספרי טלפון ולפרסם את המיקום שלך.",
+        guest_mode: "👁️ מצב צפייה מאובטח",
+        btn_login_signup: "🔑 התחברות / הרשמה",
+        lbl_email: "כתובת אימייל:",
+        ph_email: "votre.email@exemple.fr",
+        lbl_password: "סיסמה:",
+        ph_password: "••••••••",
+        btn_login: "התחבר",
+        link_forgot: "שכחת סיסמה?",
+        btn_show_signup: "יצירת חשבון חדש",
+        signup_header: "📝 רישום חשבון חדש",
+        lbl_choose_pass: "בחר סיסמה:",
+        ph_min_pass: "מינימום 6 תווים",
+        btn_validate_signup: "אישור יצירת החשבון",
+        btn_cancel: "ביטול",
+        btn_cancel_edit: "ביטול עריכה",
+        connected_as: "מחובר כ-",
+        btn_profile: "⚙️ הפרופיל שלי",
+        profile_title: "⚙️ הפרופיל שלי",
+        profile_desc: "עדכן את פרטי ההתחברות שלך או התנתק.",
+        lbl_new_email: "שינוי כתובת אימייל:",
+        ph_new_email: "כתובת אימייל חדשה",
+        btn_update_email: "עדכן אימייל",
+        lbl_new_pass: "סיסמה חדשה:",
+        ph_new_pass_secure: "סיסמה חדשה מאובטחת (6 תווים לפחות)",
+        btn_update_pass: "עדכן סיסמה",
+        btn_logout: "התנתק",
+        publish_title: "פרסם או ערוך את המיקום שלי",
+        publish_desc: "רשום את המיקום והמשתתפים שלך:",
+        lbl_name: "שם:",
+        ph_name_optional: "לדוגמה: כהן (אופציונלי)",
+        lbl_phone: "מספר טלפון:",
+        ph_phone: "600000000",
+        chk_phone_auth: "אני מסכים להציג את מספר הטלפון שלי לחברים מחוברים *",
+        lbl_men_count: "גברים / נערים (גיל 13+):",
+        lbl_period_type: "תקופה:",
+        lbl_host_cap: "יכולת אירוח:",
+        opt_cap_move: "🚶 יכול להתנייד (ללא אירוח)",
+        opt_cap_10: "🏠 יכול לארח בבית (10+ משתתפים)",
+        opt_cap_20: "🏛️ אולם גדול / אירוח (20+ משתתפים)",
+        lbl_mode_type: "סוג הצהרה:",
+        mode_presence: "📍 נוכחות בלבד (ללא שעות)",
+        mode_minyan: "🕌 ארגון מיניין (כולל שעות תפילה)",
+        lbl_offices: "שעות תפילה:",
+        lbl_address: "כתובת או עיר בצרפת :",
+        ph_address: "Chamonix, Paris, Nice...",
+        privacy_notice: "🔒 <strong>הגנה אוטומטית:</strong> רק ה<strong>עיר (מיקוד)</strong> שלך תצורף ותוצג פומבית.",
+        chk_use_hebrew_cal: "📅 הזנת תאריכים לפי לוח שנה עברי",
+        lbl_start_date: "תאריך הגעה:",
+        lbl_end_date: "תאריך עזיבה:",
+        lbl_arr_day: "יום הגעה:",
+        lbl_arr_month: "חודש הגעה:",
+        lbl_dep_day: "יום עזיבה:",
+        lbl_dep_month: "חודש עזיבה:",
+        lbl_year: "שנה:",
+        btn_submit_stay: "אשר ושמור את המיקום שלי",
+        btn_save_changes: "שמור שינויים",
+        search_title: "🔍 חיפוש מיקומים",
+        lbl_search_city: "הזן עיר לחיפוש :",
+        ph_search_city: "Chamonix, Paris, Nice...",
+        btn_locate: "📍 השתמש במיקום הנוכחי שלי",
+        lbl_radius: "רדיוס סביב העיר:",
+        opt_radius_5: "5 ק\"מ סביב",
+        opt_radius_10: "10 ק\"מ סביב",
+        opt_radius_20: "20 ק\"מ סביב",
+        btn_search: "חפש",
+        map_title: "מפת המיקומים 🗺️",
+        map_subtitle: "לחץ על סמן במפה כדי להציג את הפרטים.",
+        details_title: "📌 פרטי המיקום שנבחר",
+        details_placeholder: "לחץ על מיקום ברשימה או על סמן במפה כדי להציג את פרטיו כאן.",
+        minyan_state_title: "📊 מצב המיניין באזור זה",
+        btn_share_wa: "📲 שתף בוואטסאפ",
+        btn_alert_sub: "🔔 קבל התראות לאזור זה",
+        btn_alert_subbed: "✅ רשום להתראות",
+        chat_title: "💬 הודעות ותיאום באזור",
+        chat_security_note: "🔒 כתובות, מיקודים, מספרי טלפון וקישורים נחסמים אוטומטית.",
+        ph_chat_input: "כתוב עדכון (לדוגמה: נפגשים ב-8:15 ליד התחנה...)",
+        btn_send_chat: "שלח",
+        chat_login_prompt: "🔒 התחבר כדי להשתתף בדיון באזור זה.",
+        list_title: "רשימת בתי האב והמשתתפים שנמצאו",
+        lbl_filter_period: "תקופה:",
+        opt_all_periods: "כל התקופות",
+        opt_period_week: "🗓️ ימי חול ושבת",
+        opt_period_shabbat: "🕯️ שבת בלבד",
+        opt_period_holidays: "🍷 חגים (יום טוב)",
+        lbl_filter_host: "אירוח:",
+        opt_all: "הכל",
+        opt_host_only: "🏠 יכול לארח (10+ או 20+)",
+        lbl_filter_type: "סוג רישום:",
+        opt_type_minyan: "🕌 עם שעות מיניין",
+        opt_type_presence: "📍 נוכחות בלבד",
+        lbl_sort_by: "מיין לפי:",
+        opt_sort_dist: "📍 קרבה (ק\"מ)",
+        opt_sort_date: "📅 תאריך הגעה",
+        opt_sort_men: "👥 גילאי 13+ (מהגבוה לנמוך)",
+        btn_reset_filters: "🔄 אפס סינון",
+        th_name: "שם",
+        th_phone: "טלפון",
+        th_men: "גילאי 13+",
+        th_offices: "פרטים ושעות",
+        th_city: "עיר / אזור",
+        th_dates: "תאריכים",
+        th_action: "פעולה",
+        msg_reset_email_sent: "אימייל לאיפוס סיסמה נשלח!",
+        msg_enter_email_reset: "אנא הזן את כתובת האימייל שלך למעלה כדי לאפס סיסמה.",
+        msg_fill_login: "אנא מלא אימייל וסיסמה",
+        msg_login_success: "התחברות הצליחה!",
+        msg_signup_success: "חשבון חדש נוצר בהצלחה!",
+        msg_email_updated: "כתובת האימייל עודכנה בהצלחה!",
+        msg_valid_email: "אנא הזן כתובת אימייל תקינה.",
+        msg_pass_length: "הסיסמה החדשה חייבת להכיל לפחות 6 תווים.",
+        msg_pass_updated: "הסיסמה עודכנה בהצלחה!",
+        msg_accept_phone: "עליך לאשר הצגת מספר טלפון כדי לאשר רישום.",
+        msg_choose_address: "אנא בחר כתובת מרשימת ההצעות.",
+        msg_dates_past: "התאריכים לא יכולים להיות מוקדמים מהיום.",
+        msg_dates_order: "תאריך העזיבה לא יכול להיות מוקדם מתאריך ההגעה.",
+        msg_stay_saved: "המיקום נשמר בהצלחה!",
+        msg_stay_updated: "המיקום עודכן בהצלחה!",
+        msg_enter_city_search: "אנא הזן או בחר עיר.",
+        msg_choose_city_list: "אנא בחר עיר מרשימת ההצעות.",
+        msg_confirm_delete: "האם אתה בטוח שברצונך למחוק מיקום זה?",
+        msg_stay_deleted: "המיקום נמחק.",
+        msg_no_stay_zone: "לא נמצאו מיקומים התואמים לסינון באזור זה.",
+        msg_no_stay_recorded: "אין מיקומים רשומים.",
+        msg_copied_info: "התקציר הועתק ללוח!",
+        point_clicked: "נקודה שנלחצה",
+        btn_delete_table: "מחק",
+        btn_edit_table: "ערוך",
+        btn_copy_table: "העתק",
+        hebrew_months: ["תשרי", "חשוון", "כסלו", "טבת", "שבט", "אדר", "ניסן", "אייר", "סיון", "תמוז", "אב", "אלול"],
+        hebrew_years: { "5786": "תשפ״ו (5786)", "5787": "תשפ״ז (5787)", "5788": "תשפ״ח (5788)" }
+      }
+    };
+
+    function t(key) {
+      const lang = localStorage.getItem('minyan_lang') || 'fr';
+      return (translations[lang] && translations[lang][key]) || (translations['fr'][key]) || key;
+    }
+
+    function echapperHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function contientInfoInterditeChat(texte) {
+      // Version compactée (sans espaces, points, tirets ou underscores) pour attraper "r u e", "r.u.e", "7 5 0 0 1", etc.
+      const texteCompact = texte.replace(/[\s._-]+/g, '');
+
+      const motifsTexte = [
+        /\b\d{2}\s?\d{3}\b/,
+        /\b(rue|avenue|av\.?|boulevard|bd\.?|impasse|chemin|all[ée]e|place|route|rte|square|quai|cours)\b/i,
+        /https?:\/\/|www\./i,
+        /(\+33|\+972|0[1-9])([\s.-]?\d{2}){4}/
+      ];
+
+      const motifsCompacts = [
+        /(rue|avenue|boulevard|impasse|chemin|allee|allée|place|route|square|quai|cours|https?:\/\/|www\.)/i,
+        /\d{5}/
+      ];
+
+      return motifsTexte.some(rx => rx.test(texte)) || motifsCompacts.some(rx => rx.test(texteCompact));
+    }
+
+    function toggleAboutSection() {
+      const aboutSec = document.getElementById('about');
+      aboutSec.classList.toggle('hidden');
+    }
+
+    function scrollToAuth() {
+      document.getElementById('authCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function toggleModeDeclaration(mode) {
+      const sectionHoraires = document.getElementById('sectionHoraires');
+      if (mode === 'minyan') {
+        sectionHoraires.classList.remove('hidden');
+      } else {
+        sectionHoraires.classList.add('hidden');
+      }
+    }
+
+    function switchLanguage(lang) {
+      const dict = translations[lang];
+      if (!dict) return;
+
+      const dir = (lang === 'he') ? 'rtl' : 'ltr';
+      document.documentElement.setAttribute('dir', dir);
+      document.documentElement.setAttribute('lang', lang);
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          if (key === 'meta_title') {
+            document.title = dict[key];
+          } else {
+            el.innerHTML = dict[key];
+          }
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) {
+          el.placeholder = dict[key];
+        }
+      });
+
+      localStorage.setItem('minyan_lang', lang);
+      initialiserMenuHebraique();
+      mettreAJourBoutonAlerte();
+
+      if (typeof mettreAJourAffichageGlobal === 'function') {
+        mettreAJourAffichageGlobal();
+      }
+    }
+
+    window.togglePasswordVisibility = function(fieldId, btn) {
+      const input = document.getElementById(fieldId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
+    };
+
+    function initialiserSelecteursJours() {
+      const jDebut = document.getElementById('heb_jour_debut');
+      const jFin = document.getElementById('heb_jour_fin');
+      if (!jDebut || !jFin) return;
+      jDebut.innerHTML = '';
+      jFin.innerHTML = '';
+      for (let i = 1; i <= 30; i++) {
+        jDebut.innerHTML += `<option value="${i}">${i}</option>`;
+        jFin.innerHTML += `<option value="${i}">${i}</option>`;
+      }
+    }
+
+    function initialiserMenuHebraique() {
+      const lang = localStorage.getItem('minyan_lang') || 'fr';
+      const months = translations[lang].hebrew_months || translations['fr'].hebrew_months;
+      const years = translations[lang].hebrew_years || translations['fr'].hebrew_years;
+
+      const mDebut = document.getElementById('heb_mois_debut');
+      const mFin = document.getElementById('heb_mois_fin');
+      const aDebut = document.getElementById('heb_annee_debut');
+      const aFin = document.getElementById('heb_annee_fin');
+
+      if (mDebut && mFin) {
+        mDebut.innerHTML = '';
+        mFin.innerHTML = '';
+        months.forEach(m => {
+          mDebut.innerHTML += `<option value="${m}">${m}</option>`;
+          mFin.innerHTML += `<option value="${m}">${m}</option>`;
+        });
+      }
+
+      if (aDebut && aFin) {
+        aDebut.innerHTML = '';
+        aFin.innerHTML = '';
+        Object.keys(years).forEach(yKey => {
+          aDebut.innerHTML += `<option value="${yKey}">${years[yKey]}</option>`;
+          aFin.innerHTML += `<option value="${yKey}">${years[yKey]}</option>`;
+        });
+      }
+    }
+
+    window.toggleCalendrierHebraique = function() {
+      const isHeb = document.getElementById('utiliser_hebraique').checked;
+      const secGreg = document.getElementById('sectionGregorien');
+      const secHeb = document.getElementById('sectionHebraique');
+      if (isHeb) {
+        secGreg.classList.add('hidden');
+        secHeb.classList.remove('hidden');
+      } else {
+        secHeb.classList.add('hidden');
+        secGreg.classList.remove('hidden');
+      }
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCS_1Xe9ZqrNyi1VCS5Cjg9vF1CGkU9oWI",
+      authDomain: "minyan-vacances.firebaseapp.com",
+      databaseURL: "https://minyan-vacances-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "minyan-vacances",
+      storageBucket: "minyan-vacances.firebasestorage.app",
+      messagingSenderId: "339826368113",
+      appId: "1:339826368113:web:9c82ccada526befa9085d0",
+      measurementId: "G-ZND8LDZ5CV"
+    };
+
+    const bootApp = () => {
+      if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+        window.auth = firebase.auth();
+        window.rtdb = firebase.database();
+        initialiserApplicationFirebase();
+      }
+      if (typeof QRious !== 'undefined') {
+        new QRious({
+          element: document.getElementById('qrcodeCanvas'),
+          value: window.location.href,
+          size: 80
+        });
+      }
+      initialiserSelecteursJours();
+      initialiserMenuHebraique();
+
+      const countrySelect = document.getElementById('country_code');
+      const phoneInput = document.getElementById('telephone');
+      if (countrySelect && phoneInput) {
+        countrySelect.addEventListener('change', () => {
+          phoneInput.focus();
+        });
+      }
+
+      const chatInput = document.getElementById('chatInput');
+      if (chatInput) {
+        chatInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            envoyerMessageZone();
+          }
+        });
+      }
+
+      setTimeout(() => {
+        if (!map) initMap();
+      }, 300);
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        bootApp();
+        const savedLang = localStorage.getItem('minyan_lang') || 'fr';
+        switchLanguage(savedLang);
+      });
+    } else {
+      bootApp();
+      const savedLang = localStorage.getItem('minyan_lang') || 'fr';
+      switchLanguage(savedLang);
+    }
+
+    let sejours = [];
+    let messagesZone = [];
+    let userAlertes = {};
+    let map = null;
+    let markersLayer = null;
+    let circleLayer = null;
+    let selectedLocationForm = null;
+    let selectedLocationSearch = null;
+    let selectedSejourId = null;
+    let markersMap = {};
+
+    const authCard = document.getElementById('authCard');
+    const publishContainer = document.getElementById('publishContainer');
+    const userEmailDisplay = document.getElementById('userEmailDisplay');
+    const statusAlert = document.getElementById('statusAlert');
+    const profileCard = document.getElementById('profileCard');
+    const resultatsBasContainer = document.getElementById('resultatsBasContainer');
+
+    function showAlert(msg, isError = false) {
+      statusAlert.textContent = msg;
+      statusAlert.className = `status-alert ${isError ? 'error' : 'success'}`;
+      statusAlert.classList.remove('hidden');
+      setTimeout(() => statusAlert.classList.add('hidden'), 4000);
+    }
+
+    function getLocalDateString() {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function initialiserChampsDates() {
+      const aujourdHui = getLocalDateString();
+      const dateDebutInput = document.getElementById('date_debut');
+      const dateFinInput = document.getElementById('date_fin');
+      if (dateDebutInput) dateDebutInput.min = aujourdHui;
+      if (dateFinInput) dateFinInput.min = aujourdHui;
+    }
+
+    function formatTelephoneProtege(phoneStr) {
+      const safePhone = echapperHtml(phoneStr);
+      if (auth && auth.currentUser) {
+        const waDigits = String(phoneStr || '').replace(/[^\d]/g, '');
+        const waBtn = waDigits
+          ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener" class="wa-inline-link" title="Contacter sur WhatsApp">WA</a>`
+          : '';
+        return `<a href="tel:${safePhone}" style="color: #004085;"><strong>${safePhone}</strong></a>${waBtn}`;
+      } else {
+        const visibleParts = safePhone.split(' ');
+        const code = visibleParts[0] || '';
+        return `<span style="color:#666; font-style:italic;" title="Connectez-vous pour voir le numéro">${code} •• •• •• •• 🔒</span>`;
+      }
+    }
+
+    function initialiserApplicationFirebase() {
+      document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('auth_email').value.trim();
+        if (!email) {
+          return showAlert(t('msg_enter_email_reset'), true);
+        }
+        auth.sendPasswordResetEmail(email)
+          .then(() => showAlert(t('msg_reset_email_sent')))
+          .catch(err => showAlert("Erreur : " + err.message, true));
+      });
+
+      document.getElementById('btnLogin').addEventListener('click', () => {
+        const email = document.getElementById('auth_email').value;
+        const pass = document.getElementById('auth_password').value;
+        if (!email || !pass) return showAlert(t('msg_fill_login'), true);
+
+        auth.signInWithEmailAndPassword(email, pass)
+          .then(() => showAlert(t('msg_login_success')))
+          .catch(err => showAlert("Erreur connexion : " + err.message, true));
+      });
+
+      document.getElementById('btnShowSignup').addEventListener('click', () => {
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('signupSection').classList.remove('hidden');
+      });
+
+      document.getElementById('btnCancelSignup').addEventListener('click', () => {
+        document.getElementById('signupSection').classList.add('hidden');
+        document.getElementById('loginSection').classList.remove('hidden');
+      });
+
+      document.getElementById('btnSignup').addEventListener('click', () => {
+        const email = document.getElementById('auth_email').value;
+        const pass = document.getElementById('signup_password').value;
+        if (!email || !pass) return showAlert(t('msg_fill_login'), true);
+
+        auth.createUserWithEmailAndPassword(email, pass)
+          .then(() => showAlert(t('msg_signup_success')))
+          .catch(err => showAlert("Erreur création : " + err.message, true));
+      });
+
+      document.getElementById('btnToggleProfile').addEventListener('click', () => {
+        profileCard.classList.toggle('hidden');
+        if (!profileCard.classList.contains('hidden') && auth.currentUser) {
+          document.getElementById('new_email').value = auth.currentUser.email;
+        }
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', () => {
+        auth.signOut();
+      });
+
+      document.getElementById('btnUpdateEmail').addEventListener('click', () => {
+        const newEmail = document.getElementById('new_email').value.trim();
+        if (!newEmail || !newEmail.includes('@')) {
+          return showAlert(t('msg_valid_email'), true);
+        }
+        const user = auth.currentUser;
+        if (user) {
+          user.updateEmail(newEmail).then(() => {
+            showAlert(t('msg_email_updated'));
+            userEmailDisplay.textContent = user.email;
+            profileCard.classList.add('hidden');
+          }).catch(err => {
+            if (err.code === 'auth/requires-recent-login') {
+              showAlert("Veuillez vous reconnecter pour modifier votre e-mail.", true);
+            } else {
+              showAlert("Erreur : " + err.message, true);
+            }
+          });
+        }
+      });
+
+      document.getElementById('btnUpdatePassword').addEventListener('click', () => {
+        const newPassword = document.getElementById('new_password').value;
+        if (!newPassword || newPassword.length < 6) {
+          return showAlert(t('msg_pass_length'), true);
+        }
+
+        const user = auth.currentUser;
+        if (user) {
+          user.updatePassword(newPassword).then(() => {
+            showAlert(t('msg_pass_updated'));
+            document.getElementById('new_password').value = '';
+            profileCard.classList.add('hidden');
+          }).catch(err => {
+            if (err.code === 'auth/requires-recent-login') {
+              showAlert("Veuillez vous reconnecter pour modifier votre mot de passe.", true);
+            } else {
+              showAlert("Erreur mise à jour : " + err.message, true);
+            }
+          });
+        }
+      });
+
+      auth.onAuthStateChanged(user => {
+        if (user) {
+          document.getElementById('userInfoGuest').classList.add('hidden');
+          document.getElementById('userInfoAuth').classList.remove('hidden');
+          document.getElementById('btnShowAuthModal').classList.add('hidden');
+          document.getElementById('btnToggleProfile').classList.remove('hidden');
+          
+          document.getElementById('chatFormAuth').classList.remove('hidden');
+          document.getElementById('chatFormGuest').classList.add('hidden');
+
+          authCard.classList.add('hidden');
+          publishContainer.classList.remove('hidden');
+          userEmailDisplay.textContent = user.email;
+          initialiserChampsDates();
+
+          rtdb.ref('alertes_utilisateurs/' + user.uid).on('value', snap => {
+            userAlertes = snap.val() || {};
+            mettreAJourBoutonAlerte();
+          });
+        } else {
+          document.getElementById('userInfoGuest').classList.remove('hidden');
+          document.getElementById('userInfoAuth').classList.add('hidden');
+          document.getElementById('btnShowAuthModal').classList.remove('hidden');
+          document.getElementById('btnToggleProfile').classList.add('hidden');
+          
+          document.getElementById('chatFormAuth').classList.add('hidden');
+          document.getElementById('chatFormGuest').classList.remove('hidden');
+
+          authCard.classList.remove('hidden');
+          publishContainer.classList.add('hidden');
+          profileCard.classList.add('hidden');
+          userAlertes = {};
+        }
+
+        écouterBaseDeDonnees();
+      });
+    }
+
+    function initMap() {
+      if (map) return;
+      map = L.map('map').setView([46.603354, 1.888334], 6);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+
+      markersLayer = L.layerGroup().addTo(map);
+
+      map.on('click', (e) => {
+        selectedLocationSearch = {
+          lat: e.latlng.lat,
+          lon: e.latlng.lng,
+          label: t('point_clicked')
+        };
+        mettreAJourAffichageGlobal();
+      });
+
+      if (sejours.length > 0) {
+        mettreAJourAffichageGlobal();
+      }
+    }
+
+    function geolocaliserUtilisateur() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          selectedLocationSearch = { lat, lon, label: "Ma position" };
+          if (map) map.setView([lat, lon], 12);
+          mettreAJourAffichageGlobal();
+        }, () => {
+          showAlert("Impossible d'accéder à votre géolocalisation.", true);
+        });
+      } else {
+        showAlert("Géolocalisation non supportée par votre navigateur.", true);
+      }
+    }
+
+    function calculerDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    setupAutocomplete('adresse_input', 'suggestions', (location) => {
+      selectedLocationForm = location;
+    });
+
+    setupAutocomplete('recherche_adresse', 'suggestions_recherche', (location) => {
+      selectedLocationSearch = location;
+      if (map && location) {
+        map.setView([location.lat, location.lon], 12);
+        mettreAJourAffichageGlobal();
+      }
+    });
+
+    document.getElementById('btnRechercher').addEventListener('click', () => {
+      const saisie = document.getElementById('recherche_adresse').value.trim();
+      if (!saisie) {
+        showAlert(t('msg_enter_city_search'), true);
+        return;
+      }
+      if (!selectedLocationSearch) {
+        showAlert(t('msg_choose_city_list'), true);
+        return;
+      }
+      if (map && selectedLocationSearch) {
+        map.setView([selectedLocationSearch.lat, selectedLocationSearch.lon], 12);
+      }
+      mettreAJourAffichageGlobal();
+    });
+
+    document.getElementById('recherche_adresse').addEventListener('input', function() {
+      if (this.value.trim() === '') {
+        selectedLocationSearch = null;
+        resultatsBasContainer.classList.add('hidden');
+        if (circleLayer) { map.removeLayer(circleLayer); circleLayer = null; }
+      }
+    });
+
+    document.getElementById('rayon_select').addEventListener('change', () => {
+      if (selectedLocationSearch) mettreAJourAffichageGlobal();
+    });
+
+    function setupAutocomplete(inputId, boxId, onSelect) {
+      const input = document.getElementById(inputId);
+      const box = document.getElementById(boxId);
+      let timeoutId = null;
+
+      input.addEventListener('input', function() {
+        const query = this.value.trim();
+        clearTimeout(timeoutId);
+
+        if (query.length < 3) {
+          box.style.display = 'none';
+          return;
+        }
+
+        timeoutId = setTimeout(async () => {
+          try {
+            const response = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&limit=5`);
+            const data = await response.json();
+
+            box.innerHTML = '';
+            if (data.features && data.features.length > 0) {
+              box.style.display = 'block';
+              data.features.forEach(f => {
+                const label = f.properties.label;
+                const city = f.properties.city || f.properties.name;
+                const postcode = f.properties.postcode || '';
+                const lat = f.geometry.coordinates[1];
+                const lon = f.geometry.coordinates[0];
+
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                item.textContent = label;
+
+                item.addEventListener('click', function() {
+                  input.value = label;
+                  onSelect({ label, city, postcode, lat, lon });
+                  box.style.display = 'none';
+                });
+                box.appendChild(item);
+              });
+            } else {
+              box.style.display = 'none';
+            }
+          } catch (err) {
+            console.error("Erreur autocomplétion :", err);
+          }
+        }, 300);
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!input.contains(e.target) && !box.contains(e.target)) {
+          box.style.display = 'none';
+        }
+      });
+    }
+
+    window.reinitialiserFiltres = function() {
+      document.getElementById('filter_periode').value = 'all';
+      document.getElementById('filter_accueil').value = 'all';
+      document.getElementById('filter_type').value = 'all';
+      document.getElementById('sort_by').value = 'distance';
+      resultatsBasControllerAffichage();
+    };
+
+    window.copierResumeSejour = function(id) {
+      const s = sejours.find(item => item.id === id);
+      if (!s) return;
+      const officesTxt = (s.typeDeclaration === 'minyan' && Array.isArray(s.offices) && s.offices.length > 0)
+        ? ` | Horaires : ${s.offices.join(', ')}`
+        : ' | Simple présence';
+      const resume = `Minyan en vacances - ${s.lieu} | ${s.nbHommes} (+13 ans)${officesTxt} | Dates : ${s.datesAffichage || `${s.dateDebut} -> ${s.dateFin}`} | Voir sur : ${window.location.origin}${window.location.pathname}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(resume).then(() => showAlert(t('msg_copied_info')));
+      }
+    };
+
+    window.preparerEditionSejour = function(id) {
+      const s = sejours.find(item => item.id === id);
+      if (!s) return;
+
+      document.getElementById('editing_sejour_id').value = s.id;
+      document.getElementById('nom').value = s.nom || '';
+
+      const parts = (s.telephone || '').split(' ');
+      if (parts.length > 1 && parts[0].startsWith('+')) {
+        document.getElementById('country_code').value = parts[0];
+        document.getElementById('telephone').value = parts.slice(1).join('');
+      } else {
+        document.getElementById('telephone').value = s.telephone || '';
+      }
+
+      document.getElementById('autoriser_tel').checked = true;
+      document.getElementById('nb_hommes').value = s.nbHommes || 1;
+      document.getElementById('periode_type').value = s.periodeType || 'semaine';
+      document.getElementById('capacite_accueil').value = s.capaciteAccueil || 'deplacement';
+
+      const mode = s.typeDeclaration === 'minyan' ? 'minyan' : 'presence';
+      document.querySelector(`input[name="type_declaration"][value="${mode}"]`).checked = true;
+      toggleModeDeclaration(mode);
+
+      if (mode === 'minyan' && Array.isArray(s.offices)) {
+        const ch = s.offices.find(o => o.startsWith('Chaharit'));
+        const mi = s.offices.find(o => o.startsWith('Minha'));
+        const ar = s.offices.find(o => o.startsWith('Arvit'));
+        document.getElementById('chk_chaharit').checked = !!ch;
+        if (ch && ch.match(/\(([^)]+)\)/)) document.getElementById('time_chaharit').value = ch.match(/\(([^)]+)\)/)[1];
+        document.getElementById('chk_minha').checked = !!mi;
+        if (mi && mi.match(/\(([^)]+)\)/)) document.getElementById('time_minha').value = mi.match(/\(([^)]+)\)/)[1];
+        document.getElementById('chk_arvit').checked = !!ar;
+        if (ar && ar.match(/\(([^)]+)\)/)) document.getElementById('time_arvit').value = ar.match(/\(([^)]+)\)/)[1];
+      }
+
+      document.getElementById('adresse_input').value = s.lieu || '';
+      selectedLocationForm = {
+        label: s.lieu,
+        city: s.lieu,
+        postcode: '',
+        lat: s.lat,
+        lon: s.lon,
+        keepCoords: true
+      };
+
+      document.getElementById('utiliser_hebraique').checked = false;
+      toggleCalendrierHebraique();
+      if (s.dateDebut) document.getElementById('date_debut').value = s.dateDebut;
+      if (s.dateFin) document.getElementById('date_fin').value = s.dateFin;
+
+      document.getElementById('btnSubmitStay').textContent = t('btn_save_changes');
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      publishContainer.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.annulerEditionSejour = function() {
+      document.getElementById('minyanForm').reset();
+      document.getElementById('editing_sejour_id').value = '';
+      document.getElementById('nb_hommes').value = "1";
+      selectedLocationForm = null;
+      toggleModeDeclaration('presence');
+      document.getElementById('btnSubmitStay').textContent = t('btn_submit_stay');
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+      initialiserChampsDates();
+    };
+
+    document.getElementById('minyanForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const autoriserTel = document.getElementById('autoriser_tel').checked;
+      if (!autoriserTel) {
+        showAlert(t('msg_accept_phone'), true);
+        return;
+      }
+
+      if (!selectedLocationForm) {
+        showAlert(t('msg_choose_address'), true);
+        return;
+      }
+
+      const isHeb = document.getElementById('utiliser_hebraique').checked;
+      let dateDebut, dateFin, datesAffichage;
+      const aujourdHuiStr = getLocalDateString();
+
+      if (isHeb) {
+        const jDebut = document.getElementById('heb_jour_debut').value;
+        const mDebut = document.getElementById('heb_mois_debut').value;
+        const aDebut = document.getElementById('heb_annee_debut').value;
+        
+        const jFin = document.getElementById('heb_jour_fin').value;
+        const mFin = document.getElementById('heb_mois_fin').value;
+        const aFin = document.getElementById('heb_annee_fin').value;
+
+        datesAffichage = `${jDebut} ${mDebut} ${aDebut} -> ${jFin} ${mFin} ${aFin}`;
+        dateDebut = aujourdHuiStr; 
+        dateFin = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      } else {
+        dateDebut = document.getElementById('date_debut').value;
+        dateFin = document.getElementById('date_fin').value;
+
+        if (dateDebut < aujourdHuiStr || dateFin < aujourdHuiStr) {
+          showAlert(t('msg_dates_past'), true);
+          return;
+        }
+
+        if (dateDebut > dateFin) {
+          showAlert(t('msg_dates_order'), true);
+          return;
+        }
+        datesAffichage = `${dateDebut} -> ${dateFin}`;
+      }
+
+      const nom = document.getElementById('nom').value.trim();
+      let rawPhone = document.getElementById('telephone').value.trim().replace(/\s+/g, '');
+      const countryCode = document.getElementById('country_code').value;
+
+      if (rawPhone.startsWith('0')) {
+        rawPhone = rawPhone.substring(1);
+      }
+
+      const telephone = `${countryCode} ${rawPhone}`;
+      const nbHommes = parseInt(document.getElementById('nb_hommes').value, 10) || 1;
+      const periodeType = document.getElementById('periode_type').value;
+      const capaciteAccueil = document.getElementById('capacite_accueil').value;
+
+      const typeDeclaration = document.querySelector('input[name="type_declaration"]:checked').value;
+      const offices = [];
+
+      if (typeDeclaration === 'minyan') {
+        if (document.getElementById('chk_chaharit').checked) {
+          const time = document.getElementById('time_chaharit').value || '08:00';
+          offices.push(`Chaharit (${time})`);
+        }
+        if (document.getElementById('chk_minha').checked) {
+          const time = document.getElementById('time_minha').value || '19:00';
+          offices.push(`Minha (${time})`);
+        }
+        if (document.getElementById('chk_arvit').checked) {
+          const time = document.getElementById('time_arvit').value || '21:30';
+          offices.push(`Arvit (${time})`);
+        }
+      }
+
+      let lat = selectedLocationForm.lat;
+      let lon = selectedLocationForm.lon;
+      if (!selectedLocationForm.keepCoords) {
+        lat += (Math.random() - 0.5) * 0.006;
+        lon += (Math.random() - 0.5) * 0.006;
+      }
+      
+      const lieuAffichage = selectedLocationForm.postcode 
+        ? `${selectedLocationForm.city} (${selectedLocationForm.postcode})`
+        : selectedLocationForm.city;
+
+      const editingId = document.getElementById('editing_sejour_id').value;
+      const targetRef = editingId ? rtdb.ref('sejours/' + editingId) : rtdb.ref('sejours').push();
+
+      targetRef.set({
+        nom: nom,
+        telephone: telephone,
+        nbHommes: nbHommes,
+        periodeType: periodeType,
+        capaciteAccueil: capaciteAccueil,
+        typeDeclaration: typeDeclaration,
+        offices: offices,
+        lieu: lieuAffichage,
+        dateDebut: dateDebut,
+        dateFin: dateFin,
+        datesAffichage: datesAffichage,
+        lat: lat,
+        lon: lon,
+        userId: auth.currentUser.uid
+      }).then(() => {
+        showAlert(editingId ? t('msg_stay_updated') : t('msg_stay_saved'));
+        annulerEditionSejour();
+        initialiserSelecteursJours();
+        initialiserMenuHebraique();
+      }).catch(err => {
+        showAlert("Erreur enregistrement : " + err.message, true);
+      });
+    });
+
+    function écouterBaseDeDonnees() {
+      if (!window.rtdb) return;
+      rtdb.ref('sejours').on('value', snapshot => {
+        const val = snapshot.val();
+        sejours = [];
+        const aujourdHuiStr = getLocalDateString();
+
+        if (val) {
+          Object.keys(val).forEach(key => {
+            const item = val[key];
+            if (item.dateFin && item.dateFin < aujourdHuiStr) {
+              if (auth && auth.currentUser && item.userId === auth.currentUser.uid) {
+                rtdb.ref('sejours/' + key).remove();
+              }
+            } else {
+              sejours.push({
+                id: key,
+                ...item
+              });
+            }
+          });
+        }
+        mettreAJourAffichageGlobal();
+      });
+
+      rtdb.ref('messages_zone').on('value', snapshot => {
+        const val = snapshot.val();
+        messagesZone = [];
+        if (val) {
+          Object.keys(val).forEach(key => {
+            messagesZone.push({ id: key, ...val[key] });
+          });
+        }
+        if (selectedLocationSearch) {
+          afficherChatZone();
+        }
+      });
+    }
+
+    window.supprimerSejour = function(id) {
+      if (confirm(t('msg_confirm_delete'))) {
+        rtdb.ref('sejours/' + id).remove()
+          .then(() => {
+            if (selectedSejourId === id) selectedSejourId = null;
+            if (document.getElementById('editing_sejour_id').value === id) annulerEditionSejour();
+            showAlert(t('msg_stay_deleted'));
+          })
+          .catch(err => showAlert("Erreur : " + err.message, true));
+      }
+    };
+
+    function partagerZoneActuelle() {
+      if (!selectedLocationSearch) return;
+      const url = `${window.location.origin}${window.location.pathname}`;
+      const text = `Rejoignez-nous pour former un minyan à ${selectedLocationSearch.label} ! Consulter les détails ici : ${url}`;
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function getZoneKey() {
+      if (!selectedLocationSearch) return null;
+      return selectedLocationSearch.label.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
+    }
+
+    function basculerAlerteZone() {
+      if (!auth || !auth.currentUser) {
+        showAlert("Connectez-vous pour activer les alertes de cette zone.", true);
+        scrollToAuth();
+        return;
+      }
+      const zoneKey = getZoneKey();
+      if (!zoneKey) return;
+
+      const ref = rtdb.ref(`alertes_utilisateurs/${auth.currentUser.uid}/${zoneKey}`);
+      if (userAlertes[zoneKey]) {
+        ref.remove().then(() => showAlert("Alerte désactivée pour cette zone."));
+      } else {
+        ref.set({
+          ville: selectedLocationSearch.label,
+          date: new Date().toISOString()
+        }).then(() => showAlert("🔔 Vous êtes abonné aux alertes pour " + selectedLocationSearch.label));
+      }
+    }
+
+    function mettreAJourBoutonAlerte() {
+      const btn = document.getElementById('btnAlertZone');
+      if (!btn) return;
+      const zoneKey = getZoneKey();
+      if (zoneKey && userAlertes[zoneKey]) {
+        btn.classList.add('subscribed');
+        btn.innerHTML = t('btn_alert_subbed');
+      } else {
+        btn.classList.remove('subscribed');
+        btn.innerHTML = t('btn_alert_sub');
+      }
+    }
+
+    function envoyerMessageZone() {
+      if (!auth || !auth.currentUser || !selectedLocationSearch) return;
+      const input = document.getElementById('chatInput');
+      const texte = input.value.trim();
+      if (!texte) return;
+
+      if (contientInfoInterditeChat(texte)) {
+        showAlert("🔒 Pour votre sécurité, les adresses (même espacées), codes postaux, numéros de téléphone et liens sont interdits dans le chat.", true);
+        return;
+      }
+
+      const auteur = auth.currentUser.email.split('@')[0];
+      rtdb.ref('messages_zone').push({
+        texte: texte,
+        auteur: auteur,
+        userId: auth.currentUser.uid,
+        lat: selectedLocationSearch.lat,
+        lon: selectedLocationSearch.lon,
+        lieu: selectedLocationSearch.label,
+        timestamp: Date.now()
+      }).then(() => {
+        input.value = '';
+      }).catch(() => {
+        showAlert("🔒 Message refusé par les règles de sécurité (adresse, téléphone ou lien détecté).", true);
+      });
+    }
+
+    window.supprimerMessage = function(id) {
+      rtdb.ref('messages_zone/' + id).remove();
+    };
+
+    function afficherChatZone() {
+      const container = document.getElementById('chatContainer');
+      if (!container || !selectedLocationSearch) return;
+
+      const rayonKm = parseFloat(document.getElementById('rayon_select').value);
+      const msgs = messagesZone.filter(m => {
+        const dist = calculerDistanceKm(selectedLocationSearch.lat, selectedLocationSearch.lon, m.lat, m.lon);
+        return dist <= rayonKm;
+      }).sort((a, b) => a.timestamp - b.timestamp).slice(-40);
+
+      if (msgs.length === 0) {
+        container.innerHTML = `<p style="font-style:italic; opacity:0.7; margin:0;">Aucun message pour cette zone pour le moment.</p>`;
+        return;
+      }
+
+      const currentUid = (auth && auth.currentUser) ? auth.currentUser.uid : null;
+      container.innerHTML = msgs.map(m => {
+        const d = new Date(m.timestamp);
+        const heure = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const auteurSafe = echapperHtml(m.auteur);
+        const texteSafe = echapperHtml(m.texte);
+        const idSafe = echapperHtml(m.id);
+        const delBtn = (m.userId === currentUid) ? `<span style="color:red; cursor:pointer; margin-left:8px;" onclick="supprimerMessage('${idSafe}')">🗑️</span>` : '';
+        return `
+          <div class="chat-msg">
+            <div class="chat-msg-header">
+              <strong>👤 ${auteurSafe}</strong>
+              <span>${heure} ${delBtn}</span>
+            </div>
+            <div>${texteSafe}</div>
+          </div>
+        `;
+      }).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function formaterBadgesDetails(s) {
+      let html = '';
+      if (s.typeDeclaration === 'presence' || !s.offices || s.offices.length === 0) {
+        html += `<span class="badge-presence">${t('opt_type_presence')}</span><br>`;
+      } else {
+        html += s.offices.map(o => `<span class="badge-office">${echapperHtml(o)}</span>`).join(' ') + '<br>';
+      }
+
+      if (s.periodeType === 'chabbath') {
+        html += `<span class="badge-fete">${t('opt_period_shabbat')}</span> `;
+      } else if (s.periodeType === 'fetes') {
+        html += `<span class="badge-fete">${t('opt_period_holidays')}</span> `;
+      }
+
+      if (s.capaciteAccueil === 'accueil_10') {
+        html += `<span class="badge-host">🏠 Accueil 10+ pers.</span>`;
+      } else if (s.capaciteAccueil === 'accueil_20') {
+        html += `<span class="badge-host">🏛️ Accueil 20+ pers.</span>`;
+      }
+      return html;
+    }
+
+    function mettreAJourAffichageGlobal() {
+      if (!map) return;
+      
+      const activeIds = new Set(sejours.map(s => s.id));
+
+      Object.keys(markersMap).forEach(id => {
+        if (!activeIds.has(id)) {
+          markersLayer.removeLayer(markersMap[id]);
+          delete markersMap[id];
+        }
+      });
+
+      sejours.forEach(s => {
+        const nomAffiche = s.nom ? `👤 <strong>${echapperHtml(s.nom)}</strong><br>` : '';
+        const datesTexte = echapperHtml(s.datesAffichage || `${s.dateDebut} - ${s.dateFin}`);
+        const telFormate = formatTelephoneProtege(s.telephone);
+        const badgesHtml = formaterBadgesDetails(s);
+
+        const popupContent = `
+          <div style="color:#000;">
+            ${nomAffiche}
+            👥 <strong>${s.nbHommes} ${t('th_men')}</strong><br>
+            ${badgesHtml}<br>
+            📍 ${t('th_city')} : <strong>${echapperHtml(s.lieu)}</strong><br>
+            📞 ${t('th_phone')} : ${telFormate}<br>
+            📅 ${t('th_dates')} : ${datesTexte}
+          </div>
+        `;
+
+        if (markersMap[s.id]) {
+          markersMap[s.id].setLatLng([s.lat, s.lon]);
+          markersMap[s.id].setPopupContent(popupContent);
+        } else {
+          const marker = L.marker([s.lat, s.lon]).bindPopup(popupContent);
+          marker.on('click', () => {
+            selectedSejourId = s.id;
+            selectedLocationSearch = { lat: s.lat, lon: s.lon, label: s.lieu };
+            resultatsBasControllerAffichage();
+          });
+          markersLayer.addLayer(marker);
+          markersMap[s.id] = marker;
+        }
+      });
+
+      if (!selectedLocationSearch) {
+        resultatsBasContainer.classList.add('hidden');
+        if (circleLayer) { map.removeLayer(circleLayer); circleLayer = null; }
+        return;
+      }
+
+      resultatsBasControllerAffichage();
+    }
+
+    function resultatsBasControllerAffichage() {
+      resultatsBasContainer.classList.remove('hidden');
+      mettreAJourBoutonAlerte();
+      afficherChatZone();
+
+      const rayonKm = parseFloat(document.getElementById('rayon_select').value);
+      const centerLat = selectedLocationSearch.lat;
+      const centerLon = selectedLocationSearch.lon;
+
+      const filterPeriode = document.getElementById('filter_periode') ? document.getElementById('filter_periode').value : 'all';
+      const filterAccueil = document.getElementById('filter_accueil') ? document.getElementById('filter_accueil').value : 'all';
+      const filterType = document.getElementById('filter_type') ? document.getElementById('filter_type').value : 'all';
+      const sortBy = document.getElementById('sort_by') ? document.getElementById('sort_by').value : 'distance';
+
+      const sejoursZone = sejours
+        .map(s => ({
+          ...s,
+          distanceKm: calculerDistanceKm(centerLat, centerLon, s.lat, s.lon)
+        }))
+        .filter(s => s.distanceKm <= rayonKm);
+
+      const sejoursAffiches = sejoursZone
+        .filter(s => {
+          if (filterPeriode !== 'all' && (s.periodeType || 'semaine') !== filterPeriode) return false;
+          if (filterAccueil === 'accueil_only' && s.capaciteAccueil !== 'accueil_10' && s.capaciteAccueil !== 'accueil_20') return false;
+          if (filterType === 'minyan' && s.typeDeclaration !== 'minyan') return false;
+          if (filterType === 'presence' && s.typeDeclaration === 'minyan') return false;
+          return true;
+        })
+        .sort((a, b) => {
+          if (sortBy === 'date') {
+            return String(a.dateDebut || '').localeCompare(String(b.dateDebut || ''));
+          }
+          if (sortBy === 'hommes') {
+            return (b.nbHommes || 0) - (a.nbHommes || 0);
+          }
+          return a.distanceKm - b.distanceKm;
+        });
+
+      if (circleLayer) map.removeLayer(circleLayer);
+      circleLayer = L.circle([centerLat, centerLon], {
+        color: '#1d4ed8',
+        fillColor: '#1d4ed8',
+        fillOpacity: 0.2,
+        radius: rayonKm * 1000
+      }).addTo(map);
+
+      const detailContainer = document.getElementById('detailSelectionContainer');
+      const selectedObj = sejoursAffiches.find(s => s.id === selectedSejourId) || sejoursZone.find(s => s.id === selectedSejourId) || sejours.find(s => s.id === selectedSejourId);
+
+      if (selectedObj) {
+        const nomAff = selectedObj.nom ? `👤 <strong>${t('th_name')} :</strong> ${echapperHtml(selectedObj.nom)}<br>` : '';
+        const datesTexte = echapperHtml(selectedObj.datesAffichage || `${selectedObj.dateDebut} -> ${selectedObj.dateFin}`);
+        const telFormate = formatTelephoneProtege(selectedObj.telephone);
+        const badgesHtml = formaterBadgesDetails(selectedObj);
+        const idSafe = echapperHtml(selectedObj.id);
+
+        detailContainer.innerHTML = `
+          <div class="selected-preview-card" style="margin:0;">
+            ${nomAff}
+            📞 <strong>${t('th_phone')} :</strong> ${telFormate}<br>
+            👥 <strong>${t('th_men')} :</strong> ${selectedObj.nbHommes}<br>
+            🕌 <strong>Détails :</strong><br>${badgesHtml}<br>
+            📍 <strong>${t('th_city')} :</strong> ${echapperHtml(selectedObj.lieu)}<br>
+            📅 <strong>${t('th_dates')} :</strong> ${datesTexte}<br>
+            <button type="button" class="btn-copy" style="margin-top:8px;" onclick="copierResumeSejour('${idSafe}')">📋 ${t('btn_copy_table')}</button>
+          </div>
+        `;
+      } else {
+        detailContainer.innerHTML = `<p style="font-style: italic; margin:0; opacity: 0.8;">${t('details_placeholder')}</p>`;
+      }
+
+      const listeTbody = document.getElementById('listeInscrits');
+      const totauxContainer = document.getElementById('totauxContainer');
+
+      listeTbody.innerHTML = '';
+      if (sejoursAffiches.length === 0) {
+        listeTbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align:center; color:#000; padding:16px;">
+              ${t('msg_no_stay_zone')}<br>
+              ${sejoursZone.length > 0 ? `<button type="button" class="btn-reset-filters" onclick="reinitialiserFiltres()">${t('btn_reset_filters')}</button>` : ''}
+            </td>
+          </tr>`;
+      } else {
+        const currentUserId = (auth && auth.currentUser) ? auth.currentUser.uid : null;
+
+        sejoursAffiches.forEach(s => {
+          const isOwner = s.userId === currentUserId;
+          const nomAffichage = s.nom ? `<strong>${echapperHtml(s.nom)}</strong>` : '<i style="opacity: 0.6;">-</i>';
+          const datesTexte = echapperHtml(s.datesAffichage || `${s.dateDebut} -> ${s.dateFin}`);
+          const telFormate = formatTelephoneProtege(s.telephone);
+          const badgesHtml = formaterBadgesDetails(s);
+          const idSafe = echapperHtml(s.id);
+          const distLabel = `${s.distanceKm.toFixed(1)} km`;
+
+          const tr = document.createElement('tr');
+          tr.style.cursor = 'pointer';
+          tr.innerHTML = `
+            <td>${nomAffichage}</td>
+            <td>${telFormate}</td>
+            <td><span class="badge-minyan">${s.nbHommes}</span></td>
+            <td>${badgesHtml}</td>
+            <td><strong>${echapperHtml(s.lieu)}</strong><br><span class="badge-dist">${distLabel}</span></td>
+            <td>${datesTexte}</td>
+            <td>
+              <button class="btn-copy" onclick="event.stopPropagation(); copierResumeSejour('${idSafe}')">${t('btn_copy_table')}</button>
+              ${isOwner ? `<button class="btn-edit" onclick="event.stopPropagation(); preparerEditionSejour('${idSafe}')">${t('btn_edit_table')}</button><button class="btn-danger" onclick="event.stopPropagation(); supprimerSejour('${idSafe}')">${t('btn_delete_table')}</button>` : ''}
+            </td>
+          `;
+
+          tr.addEventListener('click', () => {
+            selectedSejourId = s.id;
+            selectedLocationSearch = { lat: s.lat, lon: s.lon, label: s.lieu };
+            map.setView([s.lat, s.lon], 13);
+            resultatsBasControllerAffichage();
+          });
+
+          listeTbody.appendChild(tr);
+        });
+      }
+
+      totauxContainer.innerHTML = '';
+      if (sejoursZone.length === 0) {
+        totauxContainer.innerHTML = `<p>${t('msg_no_stay_recorded')}</p>`;
+      } else {
+        const totalHommesZone = sejoursZone.reduce((sum, s) => sum + s.nbHommes, 0);
+        const totalSemaine = sejoursZone
+          .filter(s => (s.periodeType || 'semaine') === 'semaine')
+          .reduce((sum, s) => sum + s.nbHommes, 0);
+
+        const statusDiv = document.createElement('div');
+        if (totalHommesZone >= 10) {
+          statusDiv.className = 'minyan-status-card minyan-ok';
+          statusDiv.innerHTML = `🎉 <strong>MINYAN ASSURÉ !</strong><br>Il y a <strong>${totalHommesZone}</strong> (${t('th_men')}) recensés dans cette zone (dont <strong>${totalSemaine}</strong> présents toute la semaine).`;
+        } else {
+          const manquants = 10 - totalHommesZone;
+          statusDiv.className = 'minyan-status-card minyan-missing';
+          statusDiv.innerHTML = `⚠️ <strong>MINYAN INCOMPLET</strong><br>Il y a <strong>${totalHommesZone} / 10</strong> (${t('th_men')}) (dont <strong>${totalSemaine}</strong> toute la semaine).<br>Il en manque encore <strong>${manquants}</strong>.`;
+        }
+        totauxContainer.appendChild(statusDiv);
+      }
+    }
+  </script>
+</body>
+</html>
   <title data-i18n="meta_title">Minyan en vacances - Trouver un minyan en vacances en France</title>
   <meta name="description" content="Trouvez facilement un minyan, organisez vos vacances et connectez-vous avec d'autres vacanciers en France. Géolocalisation, entraide et comptage communautaire à Saint-Gervais, Chamonix, Megève et toute la France.">
   <meta name="keywords" content="minyan, minyan vacances, minyan saint gervais, minyan chamonix, minyan megeve, tfillah vacances, minyan haute savoie">
